@@ -3,7 +3,7 @@ import { explainError, withExplanation } from './explain.js';
 
 // Real error texts (from user reports, the SDK, Node, relays and providers) → what the explanation must say.
 const SEEN: [string, RegExp][] = [
-  ['Claude Code executable at D:\\Claude Web\\resources\\app.asar.unpacked\\node_modules\\claude-code-best\\dist\\cli-node.js exists but failed to launch.', /对话进程没能启动.*项目文件夹已经不存在/],
+  ['Claude Code executable at D:\\WebAI\\resources\\app.asar.unpacked\\node_modules\\claude-code-best\\dist\\cli-node.js exists but failed to launch.', /对话进程没能启动.*项目文件夹已经不存在/],
   ['spawn C:\\nvm4w\\nodejs\\node.exe ENOENT', /没能启动程序：找不到要运行的程序，或者工作文件夹不存在/],
   ['spawn EPERM', /没能启动程序：没有运行它的权限/],
   ["Error: Cannot find module 'C:\\x\\cli-node.js'", /程序文件缺失/],

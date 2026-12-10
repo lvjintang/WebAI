@@ -3,7 +3,7 @@ export interface ClipData {
   id: string;
   /** on its button */
   name: string;
-  /** in the window's title bar: "Claude Web — <title>" */
+  /** in the window's title bar: "WebAI — <title>" */
   title: string;
   duration: number;
   describe: boolean;

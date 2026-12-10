@@ -37,7 +37,7 @@ describe('deep links', () => {
     expect(parseDeepLink('not a url', isDir)).toBeNull();
   });
   it('the link among the launch arguments', () => {
-    expect(linkFromArgv(['C:\\app\\Claude Web.exe', '--hidden', 'claude-web://new?q=hi'])).toBe('claude-web://new?q=hi');
+    expect(linkFromArgv(['C:\\app\\WebAI.exe', '--hidden', 'claude-web://new?q=hi'])).toBe('claude-web://new?q=hi');
     expect(linkFromArgv(['app.exe'])).toBeNull();
   });
 });

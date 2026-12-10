@@ -49,7 +49,7 @@ export async function themeTool(d: ThemeToolDeps, name: string, args: Record<str
         const problems = r.errors.length ? tr('\n\n还要改的地方：\n- {errors}', { errors: r.errors.join('\n- ') }) : tr('\n\n格式、对比度、CSS、代码检查都通过了。');
         const trial = await d.svc.trial(r.source);
         if (!trial) {
-          return text(tr('草稿已存：{name}（{id}）。{problems}\n\n没有试跑：现在没有打开着的 Claude Web 窗口来跑它，所以没有截图，也没测速度。用户打开窗口后再提交一次就能看到。', { name: `${r.pack.name.zh} / ${r.pack.name.en}`, id: r.pack.id, problems }));
+          return text(tr('草稿已存：{name}（{id}）。{problems}\n\n没有试跑：现在没有打开着的 WebAI 窗口来跑它，所以没有截图，也没测速度。用户打开窗口后再提交一次就能看到。', { name: `${r.pack.name.zh} / ${r.pack.name.en}`, id: r.pack.id, problems }));
         }
         const speed = trial.avgMs !== undefined ? tr('背景每帧平均 {avg} ms，最慢 {max} ms（超过 50 ms 持续 2 秒会被换下）。', { avg: trial.avgMs.toFixed(1), max: (trial.maxMs ?? trial.avgMs).toFixed(1) }) : '';
         const ran = trial.errors.length ? tr('\n\n试跑时出的问题：\n- {errors}', { errors: trial.errors.join('\n- ') }) : '';
@@ -112,7 +112,7 @@ export function asciiPluginDir(root = path.join(dataDir(), 'runtime', 'plugins')
   const dir = path.join(root, 'ascii');
   try {
     const files: [string, string][] = [
-      [path.join(dir, '.claude-plugin', 'plugin.json'), JSON.stringify({ name: 'ascii', version: '1.0.0', description: 'Claude Web character (ASCII-art) themes: describe one, get one.' }, null, 2)],
+      [path.join(dir, '.claude-plugin', 'plugin.json'), JSON.stringify({ name: 'ascii', version: '1.0.0', description: 'WebAI character (ASCII-art) themes: describe one, get one.' }, null, 2)],
       [path.join(dir, 'skills', 'ascii-theme', 'SKILL.md'), SKILL_MD],
     ];
     for (const [f, body] of files) {

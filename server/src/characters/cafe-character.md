@@ -1,11 +1,11 @@
 ---
 name: cafe-character
-description: Make a pixel-art character for Claude Web's 网吧 (the internet-cafe view of background sub-agents) from a photo or a description — a 24 × 24 front and back picture in a small palette — preview it, refine it with the user, save it and give it to someone (the admin, a sub-agent type, a name). Use when the user asks to make, draw, design or customise a character, avatar, pet or 角色 / 小人 for the cafe or for the sub-agents.
+description: Make a pixel-art character for WebAI's 网吧 (the internet-cafe view of background sub-agents) from a photo or a description — a 24 × 24 front and back picture in a small palette — preview it, refine it with the user, save it and give it to someone (the admin, a sub-agent type, a name). Use when the user asks to make, draw, design or customise a character, avatar, pet or 角色 / 小人 for the cafe or for the sub-agents.
 ---
 
 # Making a 网吧 character
 
-The cafe (Claude Web's 后台 page) shows every sub-agent as a guest walking around a pixel internet cafe; the main
+The cafe (WebAI's 后台 page) shows every sub-agent as a guest walking around a pixel internet cafe; the main
 conversation is the admin (网管) at the front desk. Everyone is the built-in octopus unless the user gives them a
 character of their own. You make one with the `character_*` tools of the `web` MCP server.
 

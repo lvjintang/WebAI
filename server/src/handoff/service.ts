@@ -114,7 +114,7 @@ export class HandoffService {
     const remote = await handoffRemote(s.cwd);
     if (!remote.ok) throw new Error(remote.reason);
     const title = s.title?.trim() || tr('未命名对话');
-    const { commit, base, skipped } = await snapshotCommit(s.cwd, `Claude Web hand-off: ${title.slice(0, 120)}`, { includeUntracked: !!o.includeUntracked });
+    const { commit, base, skipped } = await snapshotCommit(s.cwd, `WebAI hand-off: ${title.slice(0, 120)}`, { includeUntracked: !!o.includeUntracked });
     const { id, branch } = await pushHandoff(s.cwd, remote.remote, commit);
     let r: any;
     try {
@@ -170,7 +170,7 @@ export class HandoffService {
     if (!r || !fs.existsSync(r.cwd)) throw new Error(tr('这台机器上没有这个交接'));
     // the cache repo's `origin` has the URL as given (credentials included); older entries kept the URL here
     const target = await git(r.cwd, ['remote', 'get-url', 'origin']).then(() => 'origin', () => r.url);
-    return publishHandoff(r.cwd, target, branch, `Claude Web: work from ${this.d.serverName()}`);
+    return publishHandoff(r.cwd, target, branch, `WebAI: work from ${this.d.serverName()}`);
   }
 
   async fetchBack(sessionId: string): Promise<{ branch: string; stat: string; diff: string; files: number; saved: boolean; saveError?: string }> {

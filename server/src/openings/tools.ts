@@ -56,7 +56,7 @@ export async function openingTool(d: OpeningToolDeps, name: string, args: Record
         const p = d.svc.saveDraft({ id: args.id, name: args.name, author: args.author, license: args.license, maxSeconds: args.maxSeconds, html: args.html });
         const head = tr('草稿已存：{name}（id：{id}，最多放 {max} 秒）。改这一版时带上这个 id。', { name: p.name, id: p.id, max: p.maxSeconds });
         const r = await d.svc.trial(p, String(args.html));
-        if (!r) return text(tr('{head}\n\n没有试放：现在没有打开着的 Claude Web 窗口来放它，所以没有截图，也没测速度。用户打开窗口后再提交一次就能看到。', { head }));
+        if (!r) return text(tr('{head}\n\n没有试放：现在没有打开着的 WebAI 窗口来放它，所以没有截图，也没测速度。用户打开窗口后再提交一次就能看到。', { head }));
         const content: Content[] = [{ type: 'text', text: `${head}\n\n${tr('刚在用户的窗口里放了一遍：{result}', { result: trialText(p, r) })}\n\n${tr('满意了用 opening_save 存起来，再用 opening_apply 设成开场。')}` }];
         if (r.png) content.push({ type: 'image', data: r.png.replace(/^data:image\/png;base64,/, ''), mimeType: 'image/png' });
         return { content };
@@ -116,7 +116,7 @@ export function openingPluginDir(root = path.join(dataDir(), 'runtime', 'plugins
   const dir = path.join(root, 'opening');
   try {
     const files: [string, string][] = [
-      [path.join(dir, '.claude-plugin', 'plugin.json'), JSON.stringify({ name: 'opening', version: '1.0.0', description: 'Claude Web desktop openings: describe one, Claude makes it (a web opening pack).' }, null, 2)],
+      [path.join(dir, '.claude-plugin', 'plugin.json'), JSON.stringify({ name: 'opening', version: '1.0.0', description: 'WebAI desktop openings: describe one, Claude makes it (a web opening pack).' }, null, 2)],
       [path.join(dir, 'skills', 'opening-pack', 'SKILL.md'), SKILL_MD],
     ];
     for (const [f, body] of files) {

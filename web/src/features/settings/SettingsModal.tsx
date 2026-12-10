@@ -373,7 +373,7 @@ function VersionLine({ onOpen }: { onOpen: () => void }) {
   return (
     <button className="sp-ver" onClick={onOpen} title={trAs('更新', 'Updates')}>
       <span className={clsx('dot', st?.status === 'none' && 'ok', (st?.status === 'available' || st?.status === 'downloaded') && 'new')} />
-      {desktop ? `Claude Web ${desktop.version}` : tr('Claude Web · 网页版')}{note && ` · ${note}`}
+      {desktop ? `WebAI ${desktop.version}` : tr('WebAI · 网页版')}{note && ` · ${note}`}
     </button>
   );
 }

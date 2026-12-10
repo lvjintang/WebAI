@@ -3,13 +3,13 @@ import type { OpeningInfo } from '@shared';
 import { CAFE_ID, DEFAULT_PACK, DRAWN_IDS, IGNITE_ID, OPACITY_DEFAULT, backdropKind, fullOf, isBuiltinId, isDrawnId, keepOn, opacityOf, openingCards, packFileUrl, packOf, shellSolid, soundOf, whenOf } from './model';
 import { emberAlpha, emberCount, rgba, spawn, stepEmbers } from './embers';
 
-const CHAN: OpeningInfo = { id: 'claude-web-chan', name: 'Claude Web 娘', builtin: true, kind: 'video', intro: 'intro.mp4', loop: 'loop.mp4', poster: 'poster.webp', logoAt: 9.71, shortFrom: 6.6, maxSeconds: 12 };
+const CHAN: OpeningInfo = { id: 'claude-web-chan', name: 'WebAI 娘', builtin: true, kind: 'video', intro: 'intro.mp4', loop: 'loop.mp4', poster: 'poster.webp', logoAt: 9.71, shortFrom: 6.6, maxSeconds: 12 };
 const MINE: OpeningInfo = { id: 'mine', name: 'Mine', builtin: false, kind: 'video', intro: 'intro.mp4', maxSeconds: 12 };
 const WEB: OpeningInfo = { id: 'glow', name: '萤火', builtin: false, kind: 'web', entry: 'index.html', author: 'someone', license: 'MIT', maxSeconds: 8 };
 const url = (id: string, f: string) => `u/${id}/${f}`;
 
 describe('开场和背景 · settings', () => {
-  it('defaults agree with the desktop shell: Claude Web 娘, every start, full, with sound, kept at 60%', () => {
+  it('defaults agree with the desktop shell: WebAI 娘, every start, full, with sound, kept at 60%', () => {
     expect([packOf({}), whenOf({}), fullOf({}), soundOf({}), keepOn({}), opacityOf({})]).toEqual([DEFAULT_PACK, 'always', true, true, true, 60]);
     expect(OPACITY_DEFAULT).toBe(60);
     expect(whenOf({ 'ui.opening.when': 'never' })).toBe('never');

@@ -59,7 +59,7 @@ export function PeersSection() {
         <span className="grow" />
         <button className="btn sm ghost" onClick={() => setDraft({ mode: 'code', url: '', code: '', name: '', hostId: freeHosts[0]?.id ?? '' })}><Icon name="plus" size={12} /> {tr('加入一台机器')}</button>
       </div>
-      <div className="sub">{tr('另一台电脑上也跑着 Claude Web 时，把它加进来：它的对话会出现在侧栏（带机器名），可以直接打开、续聊、审批、中断，或「交给本机 agent 继续」。连接是本机主动发起的，本机不对外开放任何新接口。')}</div>
+      <div className="sub">{tr('另一台电脑上也跑着 WebAI 时，把它加进来：它的对话会出现在侧栏（带机器名），可以直接打开、续聊、审批、中断，或「交给本机 agent 继续」。连接是本机主动发起的，本机不对外开放任何新接口。')}</div>
       <div className="list" style={{ marginTop: 6 }}>
         {peers?.map((p) => {
           const st = STATE[p.state];

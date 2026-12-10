@@ -60,7 +60,7 @@ const SCENARIOS = {
 
 /** Web packs put in the temp data dir's openings folder (as 从文件夹导入 leaves them). */
 const PACKS = {
-  glow: { json: { name: '萤火', kind: 'web', author: 'Claude Web', license: 'MIT', maxSeconds: 8 }, html: () => fs.readFileSync(path.join(ROOT, 'server/src/openings/example/index.html'), 'utf8') },
+  glow: { json: { name: '萤火', kind: 'web', author: 'WebAI', license: 'MIT', maxSeconds: 8 }, html: () => fs.readFileSync(path.join(ROOT, 'server/src/openings/example/index.html'), 'utf8') },
   // draws a slow gradient and never calls done(): cut at 3 s, then 点火
   stuck: {
     json: { name: '不会停的', kind: 'web', author: 'test', license: 'CC0-1.0', maxSeconds: 3 },

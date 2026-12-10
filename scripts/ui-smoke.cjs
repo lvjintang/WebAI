@@ -232,7 +232,7 @@ function runElectron(env, timeoutMs) {
   delete e.ELECTRON_RUN_AS_NODE;
   e.ELECTRON_DISABLE_SECURITY_WARNINGS = 'true'; // Electron's dev-only CSP notice (never shown when packaged) is not an app error
   return new Promise((res) => {
-    // a profile of its own, never the user's (their Claude Web may be running)
+    // a profile of its own, never the user's (their WebAI may be running)
     const udd = fs.mkdtempSync(path.join(os.tmpdir(), 'cw-uismoke-udd-'));
     const c = spawn(electron, [__filename, `--user-data-dir=${udd}`], { env: e, stdio: 'ignore', windowsHide: false });
     const t = setTimeout(() => { console.log(`electron still running after ${Math.round(timeoutMs / 1000)} s: killed`); c.kill(); res(-1); }, timeoutMs);
@@ -602,13 +602,13 @@ function driver() {
       // ---- welcome composer: a click in the text box types, nothing opens over it
       phase = 'welcome';
       check('welcome composer present', await waitFor('!!document.querySelector(".welcome .composer textarea")'));
-      // redesign 2026-11 stage 4 (#pages 首页): Claude Web's own mark, 「今天想做点什么？」 and the box with its row —
+      // redesign 2026-11 stage 4 (#pages 首页): WebAI's own mark, 「今天想做点什么？」 and the box with its row —
       // nothing stacked under it: three starters only while the project in the box has no conversation yet, the
       // 入门清单 only the first time (no conversation on this computer), the login notice only when something is
       // wrong. No 最近任务 / 定时任务 / 已归档 (the sidebar has them), no 「把 Codex 等工具里的对话也列在这里？」
       {
         const home = await js(`(() => { const w = document.querySelector('.welcome'); if (!w) return null; return { title: w.querySelector('h1.greet')?.textContent ?? '', mark: !!w.querySelector('.home-mark svg'), spark: !!w.querySelector('.greet .spark'), starters: w.querySelectorAll('.starters .starter').length, lists: !!w.querySelector('.home-tabs, .home-list'), hint: !!w.querySelector('.home-hint'), guide: !!w.querySelector('.guide'), greetWords: /早上好|下午好|晚上好/.test(w.innerText), sessions: window.__store.getState().sessions.length }; })()`);
-        check('home: Claude Web\'s mark over 「今天想做点什么？」 and the box — no lists, no import hint; with conversations here (the seeded one, in this project) no starters and no 入门清单', home && home.title === '今天想做点什么？' && home.mark && !home.spark && !home.lists && !home.hint && !home.greetWords && (home.sessions === 0 || (!home.guide && (!E.SMOKE_REPO || home.starters === 0))), JSON.stringify(home));
+        check('home: WebAI\'s mark over 「今天想做点什么？」 and the box — no lists, no import hint; with conversations here (the seeded one, in this project) no starters and no 入门清单', home && home.title === '今天想做点什么？' && home.mark && !home.spark && !home.lists && !home.hint && !home.greetWords && (home.sessions === 0 || (!home.guide && (!E.SMOKE_REPO || home.starters === 0))), JSON.stringify(home));
         if (E.SMOKE_READONLY !== '1') {
           // the first time (as if no conversation were here yet): the three starters under the box, the 入门清单
           await js('window.__store.setState({ sessions: [] })');

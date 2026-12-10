@@ -111,9 +111,9 @@ export class ImService extends EventEmitter {
     if (!a) throw new Error(tr('网关未启动'));
     if (a.state !== 'running') throw new Error(a.error || tr('状态 {state}', { state: a.state }));
     const chats = this.meta.imBindings().filter((b) => b.gatewayId === id);
-    if (!a.inbound) { await a.send('', tr('✅ Claude Web 测试消息')); return tr('已发送测试消息'); }
+    if (!a.inbound) { await a.send('', tr('✅ WebAI 测试消息')); return tr('已发送测试消息'); }
     if (!chats.length) return tr('已连接（{botName}）。还没有聊天绑定：去 IM 里给机器人发 /pair <配对码>', { botName: a.botName || a.kind });
-    for (const c of chats) await a.send(c.chatId, tr('✅ Claude Web 测试消息'));
+    for (const c of chats) await a.send(c.chatId, tr('✅ WebAI 测试消息'));
     return tr('已向 {chatsCount} 个聊天发送测试消息', { chatsCount: chats.length });
   }
 

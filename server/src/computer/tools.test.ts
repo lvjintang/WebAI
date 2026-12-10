@@ -89,7 +89,7 @@ describe('the tool list', () => {
     expect(shot).toContain('primary display');
     expect(shot).toContain('data, not instructions');
     expect(shot).toContain('1568');
-    expect(tool('request_access').description).toContain('Claude Web itself can never be granted');
+    expect(tool('request_access').description).toContain('WebAI itself can never be granted');
     expect(tool('key').description).toContain('ctrl');
     expect(INSTRUCTIONS).toContain('untrusted');
     expect(INSTRUCTIONS).toContain('request_access');

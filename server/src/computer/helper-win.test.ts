@@ -131,7 +131,7 @@ describe.skipIf(!live)('the helper on this machine (CW_COMPUTER_LIVE=1)', () => 
     const saved = process.env.CLAUDE_WEB_DIR;
     process.env.CLAUDE_WEB_DIR = path.join(tmp, 'data');
     const lines: string[] = [];
-    const h = new WinHelper({ selfTitle: 'Claude Web', log: (l) => lines.push(l) });
+    const h = new WinHelper({ selfTitle: 'WebAI', log: (l) => lines.push(l) });
     try {
       const hello = await h.start();
       expect(['per-monitor-v2', 'thread-per-monitor-v2']).toContain(hello.dpi);

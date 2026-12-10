@@ -1,4 +1,4 @@
-# Claude Web
+# WebAI
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -6,7 +6,7 @@
 
 The same program comes in two forms: a **desktop app** (Windows / macOS) and a **web version** (run a local server and open it in your browser). The features are identical and the data is shared. Besides Claude Code, the same interface can drive other CLI agents such as Codex, Gemini CLI, Qwen Code, Kimi and OpenCode. The interface comes in **English and Chinese** and follows your computer's language by default ([how to change it](#interface-language)).
 
-> **Unofficial project.** Claude Web is a community-built open-source tool. It has no affiliation with Anthropic and is not endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic. To use it you need your own Claude Code login (a Claude subscription) or a key for a third-party API / relay (a third-party API reseller or proxy service). Costs and usage are billed to your own account.
+> **Unofficial project.** WebAI is a community-built open-source tool. It has no affiliation with Anthropic and is not endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic. To use it you need your own Claude Code login (a Claude subscription) or a key for a third-party API / relay (a third-party API reseller or proxy service). Costs and usage are billed to your own account.
 
 ![The conversation view: the sidebar on the left, the conversation in the middle (a finished turn folded into a one-line summary, ending with a changed-files card), and the Changes panel on the right with the diffs](docs/images/en/chat.png)
 
@@ -96,11 +96,11 @@ Download from [Releases](https://github.com/ypyik0669/claude-web/releases/latest
 
 | System | File |
 | --- | --- |
-| Windows 10 / 11 (x64) | `ClaudeWeb-<version>-win-x64.exe` |
-| macOS, Apple Silicon (M1 and later) | `ClaudeWeb-<version>-mac-arm64.dmg` |
-| macOS, Intel | `ClaudeWeb-<version>-mac-x64.dmg` |
-| Linux (x64), most distributions | `ClaudeWeb-<version>-linux-x86_64.AppImage` |
-| Linux (x64), Debian / Ubuntu | `ClaudeWeb-<version>-linux-amd64.deb` |
+| Windows 10 / 11 (x64) | `WebAI-<version>-win-x64.exe` |
+| macOS, Apple Silicon (M1 and later) | `WebAI-<version>-mac-arm64.dmg` |
+| macOS, Intel | `WebAI-<version>-mac-x64.dmg` |
+| Linux (x64), most distributions | `WebAI-<version>-linux-x86_64.AppImage` |
+| Linux (x64), Debian / Ubuntu | `WebAI-<version>-linux-amd64.deb` |
 
 The `.yml` and `.blockmap` files are what the installed app reads to update itself; you don't need to download them. For what to expect the first time you open it, see "About the installer warnings" below. For what changed in each version, see the [changelog](CHANGELOG.md).
 
@@ -122,7 +122,7 @@ Then open <http://127.0.0.1:3090> in your browser. On Windows you can also just 
 
 ```bash
 npm install
-npm run build:desktop        # Windows: dist-desktop/ClaudeWeb-<version>-win-x64.exe
+npm run build:desktop        # Windows: dist-desktop/WebAI-<version>-win-x64.exe
 npm run build:desktop:mac    # macOS: can only be built on a Mac; build arm64 and x64 on a machine with the matching chip
 npm run build:desktop:linux  # Linux: the AppImage and the deb
 ```
@@ -130,14 +130,14 @@ npm run build:desktop:linux  # Linux: the AppImage and the deb
 ### About the installer warnings
 
 - **Windows**: the installer is not code-signed. When SmartScreen says "Windows protected your PC", click **More info → Run anyway**.
-- **macOS**: pick the package for your chip: `mac-arm64.dmg` for Apple Silicon (M1 and later), `mac-x64.dmg` for Intel (Apple menu in the top left → About This Mac, and look at the "Chip" line). Open the dmg and drag **Claude Web** into "Applications". The app is signed, but not with an Apple Developer ID, so the **first time you open it** macOS says it can't verify it: click **Done**, open **System Settings → Privacy & Security**, scroll down to "Claude Web was blocked" and click **Open Anyway** (on macOS 14 and earlier, right-click the app → **Open** → **Open** also works). After that it opens normally, and the updates it installs by itself don't ask again. No terminal needed (0.5.18 and earlier said "is damaged" and needed `xattr -cr`).
-- **Linux**: the AppImage runs on most distributions: `chmod +x ClaudeWeb-*.AppImage`, then open it. On Debian / Ubuntu the deb installs it to the applications menu and puts `claude-web` on the PATH: `sudo apt install ./ClaudeWeb-<version>-linux-amd64.deb`. Both are x64.
+- **macOS**: pick the package for your chip: `mac-arm64.dmg` for Apple Silicon (M1 and later), `mac-x64.dmg` for Intel (Apple menu in the top left → About This Mac, and look at the "Chip" line). Open the dmg and drag **WebAI** into "Applications". The app is signed, but not with an Apple Developer ID, so the **first time you open it** macOS says it can't verify it: click **Done**, open **System Settings → Privacy & Security**, scroll down to "WebAI was blocked" and click **Open Anyway** (on macOS 14 and earlier, right-click the app → **Open** → **Open** also works). After that it opens normally, and the updates it installs by itself don't ask again. No terminal needed (0.5.18 and earlier said "is damaged" and needed `xattr -cr`).
+- **Linux**: the AppImage runs on most distributions: `chmod +x WebAI-*.AppImage`, then open it. On Debian / Ubuntu the deb installs it to the applications menu and puts `claude-web` on the PATH: `sudo apt install ./WebAI-<version>-linux-amd64.deb`. Both are x64.
 
 ## Walkthrough
 
 ### 1. Sign in to Claude
 
-Claude Web drives the Claude Code on your computer, and the login is shared with the command line (`~/.claude`).
+WebAI drives the Claude Code on your computer, and the login is shared with the command line (`~/.claude`).
 
 - **Already using Claude Code in the command line**: nothing to do, just open it and go.
 - **Not signed in yet**: the first-run guide has two steps: ① Connect a model (skipped automatically if you're already signed in or already have a provider) ② Choose a project folder. For sign-in, click **Sign in with Claude account** on the first step: it opens a terminal tab running Claude Code; pick a sign-in method when prompted (or type `/login`), and when you're signed in, go back to the guide and click **Already signed in? Check again**. You can also click **Skip for now**, and the start page will remind you that you're not signed in.
@@ -145,9 +145,9 @@ Claude Web drives the Claude Code on your computer, and the login is shared with
 
 ### 2. Pick a project and start your first conversation
 
-![The start page (the opening's Claude Web-chan kept as a faint background): the app's logo, "What do you want to do today?" and the box; the line under it has folder · branch · permissions on the left and model · subagent · thinking effort on the right](docs/images/en/home.png)
+![The start page (the opening's WebAI-chan kept as a faint background): the app's logo, "What do you want to do today?" and the box; the line under it has folder · branch · permissions on the left and model · subagent · thinking effort on the right](docs/images/en/home.png)
 
-The start page is just the app's logo, "What do you want to do today?", the input box and one line under it. A few starter suggestions show up while the project has no conversation yet, and a getting-started checklist only the very first time; recent tasks, scheduled tasks and archived conversations are in the sidebar and under Automation. If you used Claude Web before this layout, a one-time "Where things moved" card under the box tells you where everything went.
+The start page is just the app's logo, "What do you want to do today?", the input box and one line under it. A few starter suggestions show up while the project has no conversation yet, and a getting-started checklist only the very first time; recent tasks, scheduled tasks and archived conversations are in the sidebar and under Automation. If you used WebAI before this layout, a one-time "Where things moved" card under the box tells you where everything went.
 
 1. On the line under the box, the **folder** chip at the left end picks your project folder (recently used ones are listed first; "Open folder…" picks another). The sidebar groups conversations by project; the folder button on the "Projects" title row also adds a project; projects can be dragged to reorder (a project's right-click menu, a long press on a phone, has "Move to top / Move up / Move down").
 2. Describe the task in the input box. <kbd>Enter</kbd> sends, <kbd>Shift</kbd>+<kbd>Enter</kbd> adds a new line. Afterwards, **New conversation** at the top of the sidebar (<kbd>Ctrl</kbd>+<kbd>N</kbd>, <kbd>Alt</kbd>+<kbd>N</kbd> in the web version) brings you back here.
@@ -211,9 +211,9 @@ When what you want to operate isn't in a web page (Notepad, File Explorer, some 
 
 - Turn on "Computer control" in the **＋** of the start page's input box before sending the first message (it's only on for that one Claude conversation; for the next new conversation, turn it on again if you need it).
 - Before it uses any app, a card asks you: it shows the app's name and what it says it wants to do. **Only clicking "Allow control" on the card counts as consent**; pressing Enter doesn't count, and permission modes like "Allow everything" or "Auto" won't consent for you. If you don't want to allow it, click "Don't allow", or just tell it why in the input box.
-- Once allowed: it can see a screenshot of the **whole main screen** (other windows are in the picture too), but the keyboard and mouse only go through while an app you allowed is in front; when another app is in front, the action is rejected and it's told why. Claude Web's own window can never be operated by it. The authorization is only valid for that one conversation and is taken back when the conversation ends.
+- Once allowed: it can see a screenshot of the **whole main screen** (other windows are in the picture too), but the keyboard and mouse only go through while an app you allowed is in front; when another app is in front, the action is rejected and it's told why. WebAI's own window can never be operated by it. The authorization is only valid for that one conversation and is taken back when the conversation ends.
 - If you move the mouse or type yourself, its actions get interrupted or miss, so try not to compete with it while it works; to make it stop, click Stop in the conversation.
-- For now only **Windows** is supported (it looks at the computer running Claude Web, and only the main display); on macOS and Linux that row in the `+` menu says "Not available right now". You don't need it for the web: searching, opening pages, clicking and screenshots all happen in the built-in browser.
+- For now only **Windows** is supported (it looks at the computer running WebAI, and only the main display); on macOS and Linux that row in the `+` menu says "Not available right now". You don't need it for the web: searching, opening pages, clicking and screenshots all happen in the built-in browser.
 
 ### 5. The split-view workbench
 
@@ -304,11 +304,11 @@ On a phone a conversation's header is just ☰ · the title · ⋯. ☰ opens th
 **Using it away from home**: once "Use it from anywhere" on the same page is turned on (it's on by default when remote access is on), the QR code is by default the "works anywhere" one. Your phone scans it to open a web page (the phone page) and pairs once; after that the phone can reach this computer on mobile data or another Wi-Fi, with no app to install and no account to register:
 
 - The two sides find each other through a public matchmaking server (MQTT), and all messages are encrypted; if a direct connection works it's used, and if it can't be made (common on mobile data) it falls back to a slower relayed path: text and approvals work, but file preview and upload don't, and the phone says so.
-- Your computer must be on and Claude Web must be running. The desktop app keeps the computer awake by default, but a laptop still sleeps when you close the lid.
+- Your computer must be on and WebAI must be running. The desktop app keeps the computer awake by default, but a laptop still sleeps when you close the lid.
 - To use it from an iPhone home screen icon: first "Add to Home Screen" in Safari, then open the pairing from the home screen icon (the home screen and Safari have separate storage); or on the computer click "Copy pairing link" and paste it into "Paste pairing link" on the phone page.
 - The original local-network QR code is still there ("Local network only (no internet needed)") and works without an internet connection.
 
-For the risks, see "Security and privacy" below. You can also set up Telegram / Feishu and other bots (the bots part of **Settings → Phone and remote**) to get notifications, approve and give instructions from a chat app; to connect to Claude Web on another machine you can use an SSH tunnel ("More options" on the same page).
+For the risks, see "Security and privacy" below. You can also set up Telegram / Feishu and other bots (the bots part of **Settings → Phone and remote**) to get notifications, approve and give instructions from a chat app; to connect to WebAI on another machine you can use an SSH tunnel ("More options" on the same page).
 
 <br clear="right">
 
@@ -318,7 +318,7 @@ For the risks, see "Security and privacy" below. You can also set up Telegram / 
 
 ### 10. Conversations from other agents on this computer
 
-If you've also used CLIs such as Codex or OpenCode on this computer (or their desktop apps / plugins), Claude Web can put their own conversation records in the sidebar too, so you can browse, search and continue them together with Claude's conversations.
+If you've also used CLIs such as Codex or OpenCode on this computer (or their desktop apps / plugins), WebAI can put their own conversation records in the sidebar too, so you can browse, search and continue them together with Claude's conversations.
 
 **Adding them is optional.** At startup it only does a light check (is it installed, does the data folder exist); it starts no process and reads none of your records. Once something is detected, a line appears at the bottom of the sidebar, above your account: "Also list the conversations in Codex here?" (not on the very first screen: it waits until this computer has a conversation):
 
@@ -386,7 +386,7 @@ Values of env / header entries are always shown as `••••••` in lists
 
 ### 13. Conversations on other computers
 
-If you have a Claude Web running at home, at the office and on a server, you can see the conversations of **all computers** in the sidebar of any one of them (with the computer's name), open them, continue them, approve permissions and interrupt them directly; you can also continue a conversation from another computer with an agent on this one.
+If you have a WebAI running at home, at the office and on a server, you can see the conversations of **all computers** in the sidebar of any one of them (with the computer's name), open them, continue them, approve permissions and interrupt them directly; you can also continue a conversation from another computer with an agent on this one.
 
 **Adding a computer** (Settings → Phone and remote → Other computers → Add a computer), in one of two ways:
 
@@ -480,9 +480,9 @@ Besides the classic colour themes there are ten **character themes**: each one b
 
 The desktop app plays a short opening when it starts (by default the first time each day; the other times it's the 1.6-second logo). Pick it under **Settings → Appearance → Opening and background**:
 
-- **Built in**: **Claude Web-chan** (the default: a film of about 10 seconds, then the logo lights up in the dark), **Ignite**, **Starmap** and **Code rain** (drawn, no video, about 4 seconds) and **Net cafe opens** (the 3D net cafe; it needs WebGL). Point at a card for a small preview; "Play it now" plays it in your window.
+- **Built in**: **WebAI-chan** (the default: a film of about 10 seconds, then the logo lights up in the dark), **Ignite**, **Starmap** and **Code rain** (drawn, no video, about 4 seconds) and **Net cafe opens** (the 3D net cafe; it needs WebGL). Point at a card for a small preview; "Play it now" plays it in your window.
 - **Your own**: use a video of your own, import an opening pack from a folder (a video, or a web page that runs offline in a sandbox), **Install from GitHub** (you see the author, the license and the size before anything is installed), or **Have Claude make one** (a new conversation with the opening-pack skill; Claude plays each draft in your window and looks at it before showing you).
-- **Keep as background afterwards**: when it ends, the opening can stay behind the app: Claude Web-chan's loop shows through the start page and the empty spaces (Strength sets how much), Starmap leaves drifting stars, Code rain falling characters, the others embers. It pauses while the window is minimized or another app is in front.
+- **Keep as background afterwards**: when it ends, the opening can stay behind the app: WebAI-chan's loop shows through the start page and the empty spaces (Strength sets how much), Starmap leaves drifting stars, Code rain falling characters, the others embers. It pauses while the window is minimized or another app is in front.
 - "When to play" (every time / first time each day / never), "Length" (full / short) and "Sound" (off by default) are on the same page. The web version plays no opening, but shows the background too.
 
 ## Interface language
@@ -545,14 +545,14 @@ On the desktop app, <kbd>Ctrl</kbd> is <kbd>⌘</kbd> on macOS. Press <kbd>Ctrl<
 
 ## FAQ
 
-**macOS says it can't verify Claude Web / "is damaged and can't be opened"**
-Since 0.5.19: **System Settings → Privacy & Security → Open Anyway** (once). Versions 0.5.18 and earlier were not signed at all and say "is damaged": run `xattr -cr "/Applications/Claude Web.app"` once, or install the latest version.
+**macOS says it can't verify WebAI / "is damaged and can't be opened"**
+Since 0.5.19: **System Settings → Privacy & Security → Open Anyway** (once). Versions 0.5.18 and earlier were not signed at all and say "is damaged": run `xattr -cr "/Applications/WebAI.app"` once, or install the latest version.
 
 **It says you're not signed in / sending a message does nothing**
 In the notice on the start page, click **Sign in with Claude account** (or press <kbd>Ctrl</kbd>+<kbd>`</kbd> to open a terminal and type `/login`); **Settings → Account and login** shows the sign-in state, and "More options" there has the runtime's version and doctor, so you can see the exact error.
 
 **A relay says "client version too old" or "request may have been rewritten by a third-party relay"**
-Under **Settings → Models → Sources**, click "Edit" on that provider and then "Test connection", and it automatically switches to running on the official Claude Code. For "version too old", just update to the latest Claude Web (the bundled Claude Code is upgraded along with it).
+Under **Settings → Models → Sources**, click "Edit" on that provider and then "Test connection", and it automatically switches to running on the official Claude Code. For "version too old", just update to the latest WebAI (the bundled Claude Code is upgraded along with it).
 
 **On macOS, git / gh / codex and other commands can't be found**
 At startup the app reads the PATH of your login shell (zsh / bash). If a command is installed somewhere unusual, add it to the PATH in `~/.zshrc` and restart the app.
@@ -571,7 +571,7 @@ The desktop app checks this repository's GitHub Releases for a new version after
 - One Node process (`server/`) drives the Claude Code on your computer with the [Claude Agent SDK](https://github.com/anthropics/claude-agent-sdk-typescript), and pushes all messages to the React frontend (`web/`) over a single WebSocket; the desktop app (`desktop/`) is just an Electron shell, running the same server and web page inside.
 - The **runtime** defaults to our own engine, claude-web-engine (bundled in the desktop installer; when you install from source, `npm install` downloads it from this repository's [engine release](https://github.com/ypyik0669/claude-web/releases/tag/engine-v2.8.4-cw.8), no account needed). It's modified from 2.8.4 of [claude-code-best](https://github.com/claude-code-best/claude-code) (ccb, a community build of Claude Code that also supports OpenAI / Gemini / Grok interfaces), so that "Thinking effort", "Deep orchestration" and "Auto" work on every interface and every model; when it can't be found, it automatically falls back to the official Claude Code that ships with the Agent SDK. Relays that only let the official client through are detected automatically, and the matching provider runs on the official Claude Code.
 - Codex goes through `codex app-server` (JSON-RPC), and Gemini / Qwen / Kimi and others go through [ACP](https://agentclientprotocol.com/); their events are all normalized into the same message format, so the interface, tool cards, permission approvals and ledger are the same for every agent.
-- Conversation records are still each CLI's own (`~/.claude/projects`, `~/.codex/sessions` …), so the command line and Claude Web can take turns on the same conversation.
+- Conversation records are still each CLI's own (`~/.claude/projects`, `~/.codex/sessions` …), so the command line and WebAI can take turns on the same conversation.
 
 For more detail on the architecture, protocols and the pitfalls hit along the way, see [CLAUDE.md](CLAUDE.md) and the [docs/notes/](docs/notes/) it indexes.
 
@@ -587,7 +587,7 @@ For more detail on the architecture, protocols and the pitfalls hit along the wa
   - The remaining risk is that the phone page gets swapped out: whoever swaps it can steal the device tokens stored on the phone and connect to your computer from outside. It could be swapped by whoever administers that server (the project maintainer) or can log in to it, or through an npm package used in the build.
   - The phone page loads no third-party scripts and, once cached, only updates on a new version, but what it gets at update time is whatever is on the site. If that worries you, deploy your own copy (`deploy/shell-site/` has the steps) and switch to it under "More options → Phone page address" (already-paired phones have to pair again at the new address). When self-hosting you can remove the deployment workflow's daily automatic run, and only publish a tag by hand after you've looked at that version.
   - If you find a token may have leaked, revoke that device on the computer, and the channel it's already connected on is cut right away.
-- **Claude Web itself doesn't collect or report any data.** Model requests go directly from your machine to the provider you chose; the telemetry behavior of the individual CLIs (Claude Code, Codex …) follows their own settings.
+- **WebAI itself doesn't collect or report any data.** Model requests go directly from your machine to the provider you chose; the telemetry behavior of the individual CLIs (Claude Code, Codex …) follows their own settings.
 - If you find a security issue, report it privately through GitHub's **Security → Report a vulnerability**, and please don't open a public issue.
 
 ## Running from source and development

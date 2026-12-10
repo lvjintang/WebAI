@@ -12,7 +12,7 @@ export const THEME_TOOLS = [
   {
     name: 'theme_guide',
     title: 'How to make a character theme',
-    description: 'The ascii-theme skill: the theme format (colours and their contrast rules, the 16 process animations, the backdrop API, CSS hooks), the flow (draft → look at the trial run → refine → save → apply), and a complete built-in theme to start from. Read it before making a Claude Web character (ASCII-art) theme.',
+    description: 'The ascii-theme skill: the theme format (colours and their contrast rules, the 16 process animations, the backdrop API, CSS hooks), the flow (draft → look at the trial run → refine → save → apply), and a complete built-in theme to start from. Read it before making a WebAI character (ASCII-art) theme.',
     inputSchema: { type: 'object', properties: { example: { type: 'string', description: 'Which built-in theme to include as the example (default "phosphor"); theme_list names them.' } } },
     annotations: { title: 'How to make a character theme', readOnlyHint: true },
   },

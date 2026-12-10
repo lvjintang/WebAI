@@ -39,7 +39,7 @@ const TEXT = {
     hangSay: 'Reading the search code and running the benchmark…',
     schedules: [['Daily summary', 'Summarize today’s git commits, grouped by feature / fix / chore.']],
     goal: 'Move the whole test suite to Vitest, keeping every test green',
-    sys: 'Claude Web',
+    sys: 'WebAI',
     recIntro: 'Take a look at the cart module first',
     recIntroSay: 'The cart module is `src/cart.ts`: `subtotal`, `applyCoupon` and `total`, with one test in `tests/cart.test.ts`.',
     rec: 'Round the coupon discount to whole cents, then run the tests',
@@ -76,7 +76,7 @@ const TEXT = {
     hangSay: '正在读搜索的代码、跑基准测试……',
     schedules: [['每日总结', '总结今天这个仓库的 git 提交，按功能 / 修复 / 杂项分组。']],
     goal: '把整个测试套件迁到 Vitest，每个测试都要保持通过',
-    sys: 'Claude Web',
+    sys: 'WebAI',
     recIntro: '先看一下购物车模块',
     recIntroSay: '购物车模块在 `src/cart.ts`：`subtotal`、`applyCoupon` 和 `total`，测试在 `tests/cart.test.ts`，目前只有一个。',
     rec: '把优惠券的折扣取整到分，然后跑一下测试',
@@ -342,7 +342,7 @@ function startUpstream(lang, opts = {}) {
 // ---- the server and a client for it ----------------------------------------------------------------------------
 async function startServer(home, opts) {
   const token = require('node:crypto').randomBytes(12).toString('hex');
-  // Nothing of this machine's own setup may reach the pictures: every Claude / Claude Web / provider variable of the
+  // Nothing of this machine's own setup may reach the pictures: every Claude / WebAI / provider variable of the
   // shell that started us goes (a dev shell carries the desktop app's CLAUDE_WEB_SIDECARS, CLAUDE_WEB_STANDALONE,
   // CLAUDE_CODE_PLUGIN_DIRS, CLAUDECODE…), and the per-user folders Windows apps read besides HOME (%APPDATA%: the
   // official app's skills, other tools' configs and conversations; %LOCALAPPDATA%: Codex / OpenCode) are in the

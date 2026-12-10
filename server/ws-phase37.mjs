@@ -1,4 +1,4 @@
-// Phase 37 end-to-end (stage F1): 交给常开机器继续 with a second local Claude Web as the always-on machine.
+// Phase 37 end-to-end (stage F1): 交给常开机器继续 with a second local WebAI as the always-on machine.
 // A is the server scripts/e2e.mjs started (port / token in argv; HOME is its temp HOME); this script starts B with its
 // own temp HOME + CLAUDE_WEB_DIR, pairs A with B, marks B always-on, makes a temp Git repo whose remote is a temp
 // BARE repo (never a real remote), writes a Claude transcript for A in it, then: handoff.check / handoff.start →

@@ -174,7 +174,7 @@ describe('联网 through a running server', () => {
     expect(engineHits).toEqual(['bing backpressure', 'bing pipes']);
     // an engine that is only read in the browser says what it needs
     await a.req('settings.set', { key: 'web.search.engine', value: 'baidu' });
-    await expect(a.req('web.search', { query: 'q' })).rejects.toThrow('百度：要用桌面版 Claude Web 的内置浏览器来搜');
+    await expect(a.req('web.search', { query: 'q' })).rejects.toThrow('百度：要用桌面版 WebAI 的内置浏览器来搜');
     await a.req('settings.set', { key: 'web.search.engine', value: 'auto' });
     expect(pageHits).toEqual([]);
     expect(engineHits).toHaveLength(2);
@@ -194,11 +194,11 @@ describe('联网 through a running server', () => {
     expect(textOf(opened)).toContain(`[1] link "More" → ${siteUrl}/more`);
     const click = await tool(server.port, { sessionId: 's1', tool: 'browser_click', args: { ref: '1' } });
     expect(click.json?.isError).toBe(true);
-    expect(textOf(click)).toContain('这个操作需要桌面版 Claude Web 的内置浏览器（现在没有桌面窗口连着）。');
+    expect(textOf(click)).toContain('这个操作需要桌面版 WebAI 的内置浏览器（现在没有桌面窗口连着）。');
     // in browser mode without a token this server trusts loopback: a model must not read files through it
     const self = await tool(server.port, { sessionId: 's1', tool: 'browser_open', args: { url: `http://127.0.0.1:${server.port}/api/file?path=${encodeURIComponent(path.join(home, 'x'))}` } });
     expect(self.json?.isError).toBe(true);
-    expect(textOf(self)).toContain('Claude Web 自己');
+    expect(textOf(self)).toContain('WebAI 自己');
     // a site not on 允许的网站 is asked about before it is fetched: no conversation to ask on here, so it is refused
     const n = pageHits.length;
     const other = await tool(server.port, { sessionId: 's1', tool: 'browser_open', args: { url: `http://localhost:${new URL(siteUrl).port}/page` } });

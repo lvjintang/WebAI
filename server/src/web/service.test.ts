@@ -220,11 +220,11 @@ describe('WebService: no window — this server reads the page', () => {
     const { web } = make({ ownPorts: () => [otherPort] });
     expect((await web.browser('s', 'open', { url: `${base}/redirect` })).page!.url).toBe(`${base}/page`);
     await expect(web.browser('s', 'open', { url: `${base}/to-lan` })).rejects.toThrow(/跳转到了 http:\/\/192\.168\.77\.1\/admin。.*内网/);
-    await expect(web.browser('s', 'open', { url: `${base}/to-self` })).rejects.toThrow(/Claude Web 自己/);
+    await expect(web.browser('s', 'open', { url: `${base}/to-self` })).rejects.toThrow(/WebAI 自己/);
     await expect(web.browser('s', 'open', { url: `${base}/loop` })).rejects.toThrow(/跳转了太多次/);
     // asked for directly: the same answers, and nothing is fetched
     const before = hits.length;
-    await expect(web.browser('s', 'open', { url: `http://127.0.0.1:${otherPort}/` })).rejects.toThrow(/Claude Web 自己/);
+    await expect(web.browser('s', 'open', { url: `http://127.0.0.1:${otherPort}/` })).rejects.toThrow(/WebAI 自己/);
     await expect(web.browser('s', 'open', { url: 'http://10.0.0.8/' })).rejects.toThrow(/内网/);
     await expect(web.browser('s', 'open', { url: 'ftp://example.com/' })).rejects.toThrow(/ftp:/);
     expect(hits.length).toBe(before);
@@ -266,7 +266,7 @@ describe('WebService: no window — this server reads the page', () => {
     for (const op of ['click', 'type', 'key', 'scroll', 'back', 'screenshot'] as const) {
       await expect(web.browser('s', op, { ref: '1' })).rejects.toThrow(NEEDS_DESKTOP);
     }
-    expect(NEEDS_DESKTOP).toBe('这个操作需要桌面版 Claude Web 的内置浏览器（现在没有桌面窗口连着）。');
+    expect(NEEDS_DESKTOP).toBe('这个操作需要桌面版 WebAI 的内置浏览器（现在没有桌面窗口连着）。');
     expect(looked).toBe(0);
     await web.browser('s', 'open', { url: `${base}/page` });
     expect(looked).toBe(1);
@@ -350,7 +350,7 @@ describe('WebService: search, keys, status', () => {
     // an engine that is only read in the browser, with no window hosting one
     settings['web.search.engine'] = 'google';
     expect(web.status().engine).toBe('google');
-    await expect(web.search('q')).rejects.toThrow('搜索没有成功。Google：要用桌面版 Claude Web 的内置浏览器来搜（现在没有桌面窗口连着）');
+    await expect(web.search('q')).rejects.toThrow('搜索没有成功。Google：要用桌面版 WebAI 的内置浏览器来搜（现在没有桌面窗口连着）');
   });
 
   it('an engine that did not answer is left out of the next searches — until a 联网 setting or the proxy changes', async () => {

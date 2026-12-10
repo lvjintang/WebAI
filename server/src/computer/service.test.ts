@@ -9,7 +9,7 @@ import { HelperError, type HelperLike } from './helper-win.js';
 import { ComputerService, UNSUPPORTED_TEXT, type ToolAnswer } from './service.js';
 import { TOOL_NAMES } from './tools.js';
 
-const SELF_EXE = 'C:\\Program Files\\Claude Web\\Claude Web.exe';
+const SELF_EXE = 'C:\\Program Files\\WebAI\\WebAI.exe';
 
 interface Win extends WindowApp { rect: [number, number, number, number] }
 const win = (hwnd: number, name: string, description: string, title: string, rect: Win['rect'], exe = `C:\\Apps\\${name}.exe`): Win => ({ hwnd, pid: hwnd + 1000, name, exe, description, product: description, title, rect });
@@ -53,11 +53,11 @@ class FakeDesktop implements HelperLike {
     const e = args.expect;
     if (!e || e.fg == null) return { ok: false, unchecked: true, sent: 0, error: 'no expectation given' };
     if (this.fg !== e.fg) return { ok: false, changed: true, sent: 0, error: 'the window in front changed' };
-    if (this.selfish(this.front())) return { ok: false, self: true, sent: 0, error: 'Claude Web itself is in the way' };
+    if (this.selfish(this.front())) return { ok: false, self: true, sent: 0, error: 'WebAI itself is in the way' };
     for (let i = 0; i < pts.length; i++) {
       const w = this.at(pts[i][0], pts[i][1]);
       if (!w) return { ok: false, changed: true, sent: 0, error: 'the window in front changed' };
-      if (this.selfish(w)) return { ok: false, self: true, sent: 0, error: 'Claude Web itself is in the way' };
+      if (this.selfish(w)) return { ok: false, self: true, sent: 0, error: 'WebAI itself is in the way' };
       if (w.hwnd !== e.under?.[i]?.hwnd && w.pid !== e.under?.[i]?.pid) return { ok: false, changed: true, sent: 0, error: 'the window in front changed' };
     }
     return null;
@@ -131,7 +131,7 @@ class FakeDesktop implements HelperLike {
 // front to back; the screen is 1920x1080
 const NOTEPAD = () => win(11, 'notepad', 'Notepad', 'Untitled - Notepad', [0, 0, 960, 1080]);
 const CHROME = () => win(22, 'chrome', 'Google Chrome', 'Example Domain - Google Chrome', [960, 0, 960, 540]);
-const CLAUDE = () => win(33, 'Claude Web', 'Claude Web', 'Claude Web', [960, 540, 960, 540], SELF_EXE);
+const CLAUDE = () => win(33, 'WebAI', 'WebAI', 'WebAI', [960, 540, 960, 540], SELF_EXE);
 const DESKTOP = () => win(44, 'explorer', 'Windows Explorer', 'Program Manager', [0, 0, 1920, 1080]);
 
 let desk: FakeDesktop;
@@ -212,22 +212,22 @@ describe('request_access', () => {
     expect(JSON.parse(text(await svc.call('list_granted_applications'))).granted).toEqual(more.allGranted);
   });
 
-  it('never grants Claude Web: by name, or a name that resolves to its executable', async () => {
-    const r = await svc.call('request_access', { apps: ['Claude Web', 'claude-web', 'Notepad'], reason: 'r' });
+  it('never grants WebAI: by name, or a name that resolves to its executable', async () => {
+    const r = await svc.call('request_access', { apps: ['WebAI', 'claude-web', 'Notepad'], reason: 'r' });
     const out = JSON.parse(text(r));
-    expect(out.denied.map((d: any) => d.app)).toEqual(['Claude Web', 'claude-web']);
+    expect(out.denied.map((d: any) => d.app)).toEqual(['WebAI', 'claude-web']);
     expect(out.allGranted).toEqual(['Notepad']);
     // the dev build runs as electron.exe: the name is innocent, the program is not
-    desk.wins = [win(55, 'electron', 'Electron', 'Claude Web', [0, 0, 500, 500], SELF_EXE)];
+    desk.wins = [win(55, 'electron', 'Electron', 'WebAI', [0, 0, 500, 500], SELF_EXE)];
     desk.fg = 55;
     const dev = await svc.call('request_access', { apps: ['Electron'], reason: 'r' });
     expect(dev.isError).toBe(true);
-    expect(JSON.parse(text(dev)).denied[0].reason).toContain('Claude Web itself');
+    expect(JSON.parse(text(dev)).denied[0].reason).toContain('WebAI itself');
     expect(svc.grants.names()).toEqual(['Notepad']);
   });
 
   it('nothing granted is an error result; malformed requests say what is wrong', async () => {
-    const all = await svc.call('request_access', { apps: ['Claude Web'], reason: 'r' });
+    const all = await svc.call('request_access', { apps: ['WebAI'], reason: 'r' });
     expect(all.isError).toBe(true);
     expect(svc.grants.any()).toBe(false);
     for (const bad of [{}, { apps: [], reason: 'r' }, { apps: 'Notepad', reason: 'r' }, { apps: [1], reason: 'r' }, { apps: ['Notepad'] }, { apps: ['Notepad'], reason: '  ' }, { apps: Array(21).fill('Notepad'), reason: 'r' }]) {
@@ -242,7 +242,7 @@ describe('request_access', () => {
     expect(JSON.parse(text(r)).flags).toEqual({ clipboardRead: true, clipboardWrite: false, systemKeyCombos: true });
   });
 
-  describe('with someone to ask (Claude Web puts the request to the user itself)', () => {
+  describe('with someone to ask (WebAI puts the request to the user itself)', () => {
     type Ask = Parameters<NonNullable<ConstructorParameters<typeof ComputerService>[0]['approve']>>[0];
     const asking = (answer: (a: Ask) => { granted: true } | { granted: false; message: string }) => {
       const asked: Ask[] = [];
@@ -252,12 +252,12 @@ describe('request_access', () => {
 
     it('nothing is granted until the user says yes: only the names that could be granted are put to them, with the reason and the flags', async () => {
       const { s, asked } = asking(() => ({ granted: true }));
-      const r = await s.call('request_access', { apps: ['Notepad', 'Claude Web', ' Chrome '], reason: '  write the note  ', clipboardWrite: true });
+      const r = await s.call('request_access', { apps: ['Notepad', 'WebAI', ' Chrome '], reason: '  write the note  ', clipboardWrite: true });
       expect(asked).toEqual([{ apps: ['Notepad', 'Chrome'], reason: 'write the note', clipboardRead: false, clipboardWrite: true, systemKeyCombos: false }]);
       const out = JSON.parse(text(r));
       expect(r.isError).toBeFalsy();
       expect(out.granted.map((g: any) => g.app)).toEqual(['Notepad', 'Chrome']);
-      expect(out.denied.map((d: any) => d.app)).toEqual(['Claude Web']);
+      expect(out.denied.map((d: any) => d.app)).toEqual(['WebAI']);
       expect(out.flags).toEqual({ clipboardRead: false, clipboardWrite: true, systemKeyCombos: false });
       expect(s.grants.names()).toEqual(['Notepad', 'Chrome']);
     });
@@ -286,7 +286,7 @@ describe('request_access', () => {
 
     it('the user is not asked about a request that could not be granted anyway, or a malformed one', async () => {
       const { s, asked } = asking(() => ({ granted: true }));
-      expect((await s.call('request_access', { apps: ['Claude Web'], reason: 'r' })).isError).toBe(true);
+      expect((await s.call('request_access', { apps: ['WebAI'], reason: 'r' })).isError).toBe(true);
       expect((await s.call('request_access', { apps: ['Notepad'] } as any)).isError).toBe(true);
       expect((await s.call('request_access', { apps: [], reason: 'r' })).isError).toBe(true);
       expect(asked).toEqual([]);
@@ -343,7 +343,7 @@ describe('screenshot', () => {
     desk.fg = 22;
     expect(text(await svc.call('screenshot'))).toContain('In front: "Google Chrome" (process chrome) — not granted');
     desk.fg = 33;
-    expect(text(await svc.call('screenshot'))).toContain('In front: Claude Web itself');
+    expect(text(await svc.call('screenshot'))).toContain('In front: WebAI itself');
     desk.fg = null;
     expect(text(await svc.call('screenshot'))).toContain('No window is in front.');
     expect(desk.sent()).toEqual([]);
@@ -442,17 +442,17 @@ describe('clicks', () => {
     expect(desk.fg).toBe(22);
   });
 
-  it('never reach Claude Web: not in front, not under the pointer, whatever is granted', async () => {
+  it('never reach WebAI: not in front, not under the pointer, whatever is granted', async () => {
     await ready('Notepad', 'Chrome', 'Claude', 'File Explorer');
     // its approval button, while a granted app is in front
     const under = await svc.call('left_click', { coordinate: [1300, 700] });
     expect(under.isError).toBe(true);
-    expect(text(under)).toContain("Claude Web's own window");
-    // and with Claude Web in front, even a click aimed elsewhere
+    expect(text(under)).toContain("WebAI's own window");
+    // and with WebAI in front, even a click aimed elsewhere
     desk.fg = 33;
     const front = await svc.call('left_click', { coordinate: [100, 200] });
     expect(front.isError).toBe(true);
-    expect(text(front)).toContain('Claude Web itself is in front');
+    expect(text(front)).toContain('WebAI itself is in front');
     for (const [t, a] of [['type', { text: 'y' }], ['key', { text: 'Return' }], ['hold_key', { text: 'space', duration: 0.1 }], ['write_clipboard', { text: 'x' }], ['left_mouse_down', {}]] as const) {
       const r = await svc.call(t, a as any);
       expect(r.isError, t).toBe(true);
@@ -460,15 +460,15 @@ describe('clicks', () => {
     expect(desk.sent()).toEqual([]);
   });
 
-  it('the web version: a granted browser showing Claude Web is not a target, the same browser on another page is', async () => {
+  it('the web version: a granted browser showing WebAI is not a target, the same browser on another page is', async () => {
     const web = new ComputerService({ helper: desk, sleep: async () => {} }); // no CW_COMPUTER_SELF_EXE
-    desk.wins = [win(66, 'chrome', 'Google Chrome', 'Claude Web - Google Chrome', [0, 0, 1920, 1080])];
+    desk.wins = [win(66, 'chrome', 'Google Chrome', 'WebAI - Google Chrome', [0, 0, 1920, 1080])];
     desk.fg = 66;
     await web.call('request_access', { apps: ['Chrome'], reason: 'r' });
     await web.call('screenshot');
     const r = await web.call('left_click', { coordinate: [100, 100] });
     expect(r.isError).toBe(true);
-    expect(text(r)).toContain('Claude Web itself');
+    expect(text(r)).toContain('WebAI itself');
     expect((await web.call('type', { text: 'yes' })).isError).toBe(true);
     expect(desk.sent()).toEqual([]);
     desk.wins[0].title = 'Example Domain - Google Chrome';
@@ -507,12 +507,12 @@ describe('the instant between the look and the act', () => {
     expect(desk.count('probe')).toBe(3);
   });
 
-  it('the helper itself reports Claude Web in the way: refused, not retried', async () => {
+  it('the helper itself reports WebAI in the way: refused, not retried', async () => {
     await ready('Notepad');
     desk.canned.click = { ok: false, self: true, sent: 0 };
     const r = await svc.call('left_click', { coordinate: [100, 200] });
     expect(r.isError).toBe(true);
-    expect(text(r)).toContain('Claude Web itself is in the way');
+    expect(text(r)).toContain('WebAI itself is in the way');
     expect(desk.count('click')).toBe(1);
   });
 });
@@ -792,12 +792,12 @@ describe('open_application', () => {
     expect(desk.count('launch')).toBe(0);
   });
 
-  it('refuses an application that was not granted, and Claude Web always', async () => {
+  it('refuses an application that was not granted, and WebAI always', async () => {
     await grant('Notepad');
     const no = await svc.call('open_application', { app: 'Chrome' });
     expect(no.isError).toBe(true);
     expect(text(no)).toContain('"Chrome" is not a granted application');
-    const me = await svc.call('open_application', { app: 'Claude Web' });
+    const me = await svc.call('open_application', { app: 'WebAI' });
     expect(me.isError).toBe(true);
     expect((await svc.call('open_application', {} as any)).isError).toBe(true);
     expect(desk.count('activate')).toBe(0);
@@ -845,9 +845,9 @@ describe('open_application', () => {
     expect(text(stuck)).toContain('is still in front');
   });
 
-  it('skips a window of the granted program that is showing Claude Web', async () => {
+  it('skips a window of the granted program that is showing WebAI', async () => {
     const web = new ComputerService({ helper: desk, sleep: async () => {} });
-    desk.wins = [win(66, 'chrome', 'Google Chrome', 'Claude Web - Google Chrome', [0, 0, 900, 900]), win(67, 'chrome', 'Google Chrome', 'Docs - Google Chrome', [900, 0, 900, 900])];
+    desk.wins = [win(66, 'chrome', 'Google Chrome', 'WebAI - Google Chrome', [0, 0, 900, 900]), win(67, 'chrome', 'Google Chrome', 'Docs - Google Chrome', [900, 0, 900, 900])];
     desk.fg = 66;
     await web.call('request_access', { apps: ['Chrome'], reason: 'r' });
     expect((await web.call('open_application', { app: 'Chrome' })).isError).toBeFalsy();

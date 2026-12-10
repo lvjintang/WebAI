@@ -8,7 +8,7 @@ describe('the built-in browser as web sites see it', () => {
     const chrome = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36';
     expect(cleanUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) claude-web/0.2.0 Chrome/152.0.0.0 Electron/44.0.0 Safari/537.36')).toBe(chrome);
     // a product name with a space in it, and nothing between the engine and Chrome at all
-    expect(cleanUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude Web/0.2.0 Chrome/152.0.0.0 Electron/44.0.0 Safari/537.36')).toBe(chrome);
+    expect(cleanUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) WebAI/0.2.0 Chrome/152.0.0.0 Electron/44.0.0 Safari/537.36')).toBe(chrome);
     expect(cleanUserAgent(chrome)).toBe(chrome);
     expect(cleanUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) claude-web/0.2.0 Chrome/152.0.0.0 Electron/44.1.2 Safari/537.36')).toBe('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36');
     // something that is not Electron's shape is left as it is

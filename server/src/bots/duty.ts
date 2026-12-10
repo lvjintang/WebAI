@@ -95,7 +95,7 @@ export function dutyPlan(o: DutyPlanOptions): DutyPlan {
     ].join('\r\n');
     const vs = (s: string) => `"${s.replace(/"/g, '""')}"`;
     const vbs = [
-      "' Claude Web duty: run duty.cmd hidden, again 30 s after it ends, until duty.stop appears or duty.cmd is gone",
+      "' WebAI duty: run duty.cmd hidden, again 30 s after it ends, until duty.stop appears or duty.cmd is gone",
       'Option Explicit',
       'Dim sh, fso, cmdFile, stopFile, logFile',
       'Set sh = CreateObject("WScript.Shell")',
@@ -125,7 +125,7 @@ export function dutyPlan(o: DutyPlanOptions): DutyPlan {
     const xml = [
       '<?xml version="1.0" encoding="UTF-16"?>',
       '<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">',
-      '  <RegistrationInfo><Description>Claude Web duty: runs the server in the background so bots keep working</Description></RegistrationInfo>',
+      '  <RegistrationInfo><Description>WebAI duty: runs the server in the background so bots keep working</Description></RegistrationInfo>',
       `  <Triggers><LogonTrigger><Enabled>true</Enabled>${user}</LogonTrigger></Triggers>`,
       `  <Principals><Principal id="Author">${user}<LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>`,
       '  <Settings>',
@@ -201,7 +201,7 @@ export function dutyPlan(o: DutyPlanOptions): DutyPlan {
   const qx = (v: string) => q(v).replace(/\$/g, '$$$$');
   const content = [
     '[Unit]',
-    'Description=Claude Web duty (bots keep running with no window)',
+    'Description=WebAI duty (bots keep running with no window)',
     // it exits at once while the app serves the dir: never give up restarting it
     'StartLimitIntervalSec=0',
     '',

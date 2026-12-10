@@ -23,7 +23,7 @@ const everything = [notepad, explorer, edge, chrome, word, excel, onePassword, n
 
 describe('normalizing names', () => {
   it('folds case, spacing, punctuation and .exe', () => {
-    expect(normalizeApp('Claude Web.exe')).toBe('claudeweb');
+    expect(normalizeApp('WebAI.exe')).toBe('webai');
     expect(normalizeApp('claude-web')).toBe('claudeweb');
     expect(normalizeApp('  Google   Chrome ')).toBe('googlechrome');
     expect(normalizeApp('Notepad++')).toBe('notepad++');
@@ -176,7 +176,7 @@ describe('naming an app to the model', () => {
 
 describe('sameExe', () => {
   it('ignores case, slash direction and quotes', () => {
-    expect(sameExe('C:\\Program Files\\Claude Web\\Claude Web.exe', 'c:/program files/claude web/claude web.exe')).toBe(true);
+    expect(sameExe('C:\\Program Files\\WebAI\\WebAI.exe', 'c:/program files/webai/webai.exe')).toBe(true);
     expect(sameExe('"C:\\a\\b.exe"', 'C:\\a\\b.exe')).toBe(true);
     expect(sameExe('C:\\a\\b.exe', 'C:\\a\\c.exe')).toBe(false);
     expect(sameExe('', '')).toBe(false);

@@ -107,7 +107,7 @@ export function mountShowcase(root: HTMLElement): void {
   function applyClip(): void {
     const c = cur();
     root.dataset.scCurrent = c.id;
-    title.textContent = `Claude Web — ${c.title}`;
+    title.textContent = `WebAI — ${c.title}`;
     picks.forEach((p, i) => p.setAttribute('aria-pressed', String(i === index)));
     note.hidden = !c.describe;
     compareBtn.hidden = small || c.describe;

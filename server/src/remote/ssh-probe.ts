@@ -1,4 +1,4 @@
-// 添加 SSH 机器… → 测试连接 (spec E5): one non-interactive ssh that logs in and asks the remote Claude Web's health.
+// 添加 SSH 机器… → 测试连接 (spec E5): one non-interactive ssh that logs in and asks the remote WebAI's health.
 import { assertTarget } from './tunnel.js';
 
 /** A host key this test trusted for the first time (accept-new wrote it to known_hosts): shown so the user can compare. */

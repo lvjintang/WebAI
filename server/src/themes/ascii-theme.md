@@ -1,6 +1,6 @@
 ---
 name: ascii-theme
-description: 用一句描述做一套 Claude Web 的字符画（ASCII）主题：配色、会动的字符画背景、16 个过程的字符动画、界面装饰。用户说「做一个主题」「换个风格」「/ascii-theme …」时用。
+description: 用一句描述做一套 WebAI 的字符画（ASCII）主题：配色、会动的字符画背景、16 个过程的字符动画、界面装饰。用户说「做一个主题」「换个风格」「/ascii-theme …」时用。
 ---
 
 # 做一套字符画主题

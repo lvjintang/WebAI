@@ -11,8 +11,8 @@ export type ObStep = 'login' | 'project';
  * are set in the heading face, so ui/heading-text.ts lists them.
  */
 export const STEP_TITLE: Record<ObStep | 'checking', string> = {
-  checking: tr('欢迎使用 Claude Web'),
-  login: tr('欢迎使用 Claude Web'),
+  checking: tr('欢迎使用 WebAI'),
+  login: tr('欢迎使用 WebAI'),
   project: tr('选一个项目文件夹'),
 };
 

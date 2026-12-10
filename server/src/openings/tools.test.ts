@@ -19,7 +19,7 @@ beforeEach(() => {
   base = fs.mkdtempSync(path.join(os.tmpdir(), 'cw-opening-tools-'));
   const builtin = path.join(base, 'builtin', 'claude-web-chan');
   fs.mkdirSync(builtin, { recursive: true });
-  fs.writeFileSync(path.join(builtin, 'opening.json'), JSON.stringify({ name: 'Claude Web 娘', kind: 'video', intro: 'intro.mp4' }));
+  fs.writeFileSync(path.join(builtin, 'opening.json'), JSON.stringify({ name: 'WebAI 娘', kind: 'video', intro: 'intro.mp4' }));
   fs.writeFileSync(path.join(builtin, 'intro.mp4'), 'v');
   svc = new OpeningService({ builtinDir: path.join(base, 'builtin'), userDir: path.join(base, 'user') });
   pack = undefined;
@@ -80,7 +80,7 @@ describe('opening-pack skill · its text and the tools', () => {
     expect(pack).toBe('fireflies');
     const list = textOf(await openingTool(deps(), 'opening_list', {}));
     expect(list).toMatch(/fireflies · Fireflies · 网页 · 已保存 · 正在用/);
-    expect(list).toMatch(/claude-web-chan · Claude Web 娘 · 视频 · 内置/);
+    expect(list).toMatch(/claude-web-chan · WebAI 娘 · 视频 · 内置/);
     expect(list).toMatch(/stars · 星图 · 内置/);
     expect(textOf(await openingTool(deps(), 'opening_get', { id: 'fireflies' }))).toContain('cwOpening');
     expect((await openingTool(deps(), 'opening_delete', { id: 'claude-web-chan' })).isError).toBe(true);

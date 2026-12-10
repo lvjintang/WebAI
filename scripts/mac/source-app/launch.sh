@@ -1,5 +1,5 @@
 #!/bin/bash
-# The steps of the Mac launcher for a run from a checkout, "Claude Web (源码).app". install.sh (next to this) makes it
+# The steps of the Mac launcher for a run from a checkout, "WebAI (源码).app". install.sh (next to this) makes it
 # with a copy of this file and the checkout's path inside; its AppleScript (launcher.applescript) calls the commands
 # and does the talking — a progress window while it builds, an alert when something is wrong. That copy hands over to
 # the checkout's own launch.sh when there is one (see `mine` below), so the AppleScript of an install made today calls
@@ -83,7 +83,7 @@ running() { # Chromium's single-instance lock in the app's data folder: a link t
   case $pid in '' | *[!0-9]*) return 1 ;; esac
   kill -0 "$pid" 2>/dev/null || return 1
   # a pid the system gave to something else after a crash is not the app
-  case $(ps -p "$pid" -o comm= 2>/dev/null) in *Electron* | *'Claude Web'*) return 0 ;; esac
+  case $(ps -p "$pid" -o comm= 2>/dev/null) in *Electron* | *'WebAI'*) return 0 ;; esac
   return 1
 }
 

@@ -83,10 +83,10 @@ function why(x: Explained): HTMLElement {
 }
 
 export const IOS_HINT = tr('在 Safari 里配对的电脑只留在 Safari 里，主屏幕图标打开的是另一份。想从主屏幕用：在电脑上重新生成二维码，扫码后照提示先添加到主屏幕。只在 Safari 里用的话，7 天没打开这个页面 Safari 会清掉配对，要重新扫码。');
-export const EMPTY_LIST = tr('还没有配对的电脑。在电脑上打开 Claude Web → 设置 → 手机与远程，生成配对码，再点下面的「扫码配对」。');
+export const EMPTY_LIST = tr('还没有配对的电脑。在电脑上打开 WebAI → 设置 → 手机与远程，生成配对码，再点下面的「扫码配对」。');
 export const ASK_WHY = tr('先加到主屏幕再配对：以后点图标就能用，不用再扫码。在 Safari 里配对的电脑只留在 Safari 里。');
 export const HOME_STEPS = [tr('点 Safari 的分享按钮（新版 Safari 在「⋯」里）'), tr('选「添加到主屏幕」'), tr('从主屏幕的图标打开，会自动配对（10 分钟内）')];
-export const ALREADY_HOME = tr('主屏幕上已经有 Claude Web 了：打开它，点「扫码配对」再扫一次电脑上的二维码。');
+export const ALREADY_HOME = tr('主屏幕上已经有 WebAI 了：打开它，点「扫码配对」再扫一次电脑上的二维码。');
 export const INSTALL_HINT = tr('装到主屏幕：以后点图标就能打开，配好的电脑不用再配。');
 export const SCAN_HINT = tr('对准电脑上 设置 → 手机与远程 的二维码');
 
@@ -130,7 +130,7 @@ export class Ui {
   private install: (() => void) | null = null;
 
   constructor(root: HTMLElement) {
-    const head = h('header', 'top', h('span', 'logo', '✱'), h('span', 'name', 'Claude Web'));
+    const head = h('header', 'top', h('span', 'logo', '✱'), h('span', 'name', 'WebAI'));
     this.page = h('main', 'page');
     this.bar = h('div', 'bar');
     this.bar.hidden = true;
@@ -252,7 +252,7 @@ export class Ui {
     this.frame = null;
     unloaded();
     const f = h('iframe', 'frame');
-    f.title = 'Claude Web';
+    f.title = 'WebAI';
     // a moment after its load, so its first screen has painted before anything that hid it goes
     if (loaded) f.addEventListener('load', () => setTimeout(loaded, 250), { once: true });
     f.src = url;

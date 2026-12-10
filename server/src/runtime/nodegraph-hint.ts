@@ -1,4 +1,4 @@
-// spec 2026-10-24 D4: tell Claude that Claude Web draws ```nodegraph blocks. Behind the setting ui.nodegraphHint (default on).
+// spec 2026-10-24 D4: tell Claude that WebAI draws ```nodegraph blocks. Behind the setting ui.nodegraphHint (default on).
 export const NODEGRAPH_HINT_KEY = 'ui.nodegraphHint';
 
 /**
@@ -15,8 +15,8 @@ export const NODEGRAPH_EXAMPLE = [
 ].join('\n');
 
 const HINT = [
-  '# Interactive diagrams (Claude Web)',
-  'The user reads your replies in Claude Web, which draws a fenced code block with the language `nodegraph` as an interactive node graph: cards in columns from left to right, curved edges, drag and zoom. Use one when cards and connections explain the answer better than prose — a flow or pipeline, dependencies, who can reach what (permissions, access paths), an architecture. Not for plain lists or tables. Mermaid `flowchart` blocks are drawn the same way.',
+  '# Interactive diagrams (WebAI)',
+  'The user reads your replies in WebAI, which draws a fenced code block with the language `nodegraph` as an interactive node graph: cards in columns from left to right, curved edges, drag and zoom. Use one when cards and connections explain the answer better than prose — a flow or pipeline, dependencies, who can reach what (permissions, access paths), an architecture. Not for plain lists or tables. Mermaid `flowchart` blocks are drawn the same way.',
   'The block holds one JSON object (valid JSON, no comments):',
   '```nodegraph',
   NODEGRAPH_EXAMPLE,

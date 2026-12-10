@@ -1,7 +1,7 @@
 import { tr } from '@/i18n';
 
 /**
- * The one-time 「东西搬到哪了」 card after the 2026-11 redesign (proposal 风险和对策 · 收尾): someone who used Claude Web
+ * The one-time 「东西搬到哪了」 card after the 2026-11 redesign (proposal 风险和对策 · 收尾): someone who used WebAI
  * before lands on the start page once and sees where the icon bar's things went. Fresh installs never see it (the
  * first-run wizard marks it seen), and it stays dismissed in meta.json (`ui.movedNoticeSeen`).
  */
@@ -25,7 +25,7 @@ export function movedLines(mobile: boolean): MovedLine[] {
   ];
 }
 
-/** Shown once, to someone who used Claude Web before this version (onboarded, or has a project), until dismissed. */
+/** Shown once, to someone who used WebAI before this version (onboarded, or has a project), until dismissed. */
 export function showMovedNotice(s: { metaLoaded: boolean; seen: boolean; onboarded: boolean; projects: number }): boolean {
   return s.metaLoaded && !s.seen && (s.onboarded || s.projects > 0);
 }

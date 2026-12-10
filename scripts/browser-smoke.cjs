@@ -202,7 +202,7 @@ function runElectron(env, timeoutMs) {
   delete e.ELECTRON_RUN_AS_NODE;
   e.ELECTRON_DISABLE_SECURITY_WARNINGS = 'true';
   return new Promise((res) => {
-    // a profile of its own, never the user's (their Claude Web may be running)
+    // a profile of its own, never the user's (their WebAI may be running)
     const udd = fs.mkdtempSync(path.join(os.tmpdir(), 'cw-bsmoke-udd-'));
     const c = spawn(electron, [__filename, `--user-data-dir=${udd}`], { env: e, stdio: 'ignore', windowsHide: false });
     const t = setTimeout(() => { c.kill(); res(-1); }, timeoutMs);

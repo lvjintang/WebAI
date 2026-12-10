@@ -1,5 +1,5 @@
 #!/bin/bash
-# Makes the Mac launcher for a run from this checkout — "Claude Web (源码).app" ("Claude Web (source).app" when the
+# Makes the Mac launcher for a run from this checkout — "WebAI (源码).app" ("WebAI (source).app" when the
 # app is in English: launch.sh lang) in /Applications, where Launchpad, Spotlight and the Dock find it, with the app's
 # icon. Opening it opens the app at once and builds first only when a source changed since the last build (launch.sh);
 # the desktop shortcut it replaced ran `npm run desktop`, which built all three parts every time (seconds warm, far
@@ -14,7 +14,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../../.." && pwd)
 dest=${1:-/Applications}
-names=('Claude Web (源码)' 'Claude Web (source)')
+names=('WebAI (源码)' 'WebAI (source)')
 case $(CW_CHECKOUT="$repo" /bin/bash "$here/launch.sh" lang) in
   zh) name=${names[0]} ;;
   *) name=${names[1]} ;;

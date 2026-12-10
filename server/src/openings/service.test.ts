@@ -19,7 +19,7 @@ beforeEach(() => {
   base = fs.mkdtempSync(path.join(os.tmpdir(), 'cw-openings-'));
   builtin = path.join(base, 'builtin');
   user = path.join(base, 'user');
-  pack(path.join(builtin, 'claude-web-chan'), { name: 'Claude Web 娘', kind: 'video', intro: 'intro.mp4', loop: 'loop.mp4', poster: 'poster.webp', logoAt: 9.71, shortFrom: 6.6 }, { 'intro.mp4': 'film', 'loop.mp4': 'loop', 'poster.webp': 'img', 'notes.txt': 'private' });
+  pack(path.join(builtin, 'claude-web-chan'), { name: 'WebAI 娘', kind: 'video', intro: 'intro.mp4', loop: 'loop.mp4', poster: 'poster.webp', logoAt: 9.71, shortFrom: 6.6 }, { 'intro.mp4': 'film', 'loop.mp4': 'loop', 'poster.webp': 'img', 'notes.txt': 'private' });
   svc = new OpeningService({ builtinDir: builtin, userDir: user });
 });
 afterEach(() => { fs.rmSync(base, { recursive: true, force: true }); });
@@ -126,7 +126,7 @@ describe('开场动画包 · the opening-pack skill\'s drafts and trial runs', (
     expect(() => svc.saveDraft({ html: '<b>x</b>' })).toThrow();
     expect(() => svc.saveDraft({ id: 'claude-web-chan', name: 'x', html: '<b>x</b>' })).toThrow();
     expect(() => svc.saveDraft({ id: 'cafe', name: 'x', html: '<b>x</b>' })).toThrow();
-    expect(svc.saveDraft({ name: 'Claude Web Chan', html: '<b>x</b>' }).id).toBe('claude-web-chan-2');
+    expect(svc.saveDraft({ name: 'WebAI Chan', html: '<b>x</b>' }).id).toBe('claude-web-chan-2');
     await expect(svc.publishDraft('nope')).rejects.toThrow(/opening_draft/);
   });
   it('a trial run goes to the most recent window and comes back with what it saw; none without a window, or from the wrong one', async () => {

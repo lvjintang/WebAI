@@ -157,7 +157,7 @@ export interface OpenSessionParams {
   /** Server-set: the prompt-cache route key when it is not this session's id — a fork's root (its prefix is the
    *  parent's), kept in `SessionMeta.cacheKey` for later reopens (runtime/cache-key.ts). */
   cacheParentId?: string;
-  /** Server-set: the run is driven from IM, a scheduled task or the orchestra — its replies are not read in Claude Web
+  /** Server-set: the run is driven from IM, a scheduled task or the orchestra — its replies are not read in WebAI
    *  first, so no ```nodegraph hint (review D-minor) */
   drivenBy?: 'im' | 'schedule' | 'orchestra';
   /**

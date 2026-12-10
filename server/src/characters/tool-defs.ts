@@ -12,7 +12,7 @@ export const CHARACTER_TOOLS = [
   {
     name: 'character_guide',
     title: 'How to draw a cafe character',
-    description: 'The cafe-character skill: the character format, the pixel-art rules, how to work from a photo, and the flow (draft → show the user → refine → save → assign). Read it before drawing a character for Claude Web\'s 网吧.',
+    description: 'The cafe-character skill: the character format, the pixel-art rules, how to work from a photo, and the flow (draft → show the user → refine → save → assign). Read it before drawing a character for WebAI\'s 网吧.',
     inputSchema: { type: 'object', properties: {} },
     annotations: { title: 'How to draw a cafe character', readOnlyHint: true },
   },

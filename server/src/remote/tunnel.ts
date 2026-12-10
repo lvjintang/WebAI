@@ -67,7 +67,7 @@ export class TunnelManager extends EventEmitter {
   async closeAll() { for (const id of [...this.tunnels.keys()]) await this.close(id); }
 
   /** Run a one-off command on the remote host (used to start claude-web there). Resolves when ssh exits or after 15s. */
-  /** 添加 SSH 机器… → 测试连接: one non-interactive login that asks the remote Claude Web's health (20 s). Starts nothing. */
+  /** 添加 SSH 机器… → 测试连接: one non-interactive login that asks the remote WebAI's health (20 s). Starts nothing. */
   probe(h: { target: string; sshPort?: number; identityFile?: string; remotePort?: number }): Promise<SshProbe> {
     const args = sshProbeArgs(h);
     return new Promise((resolve) => {

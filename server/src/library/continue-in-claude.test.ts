@@ -148,10 +148,10 @@ describe('LibraryService.continuation', () => {
     const a = await lib.continuation('dsh-s1');
     const file = path.join(claudeProjectDir(summary.cwd), `${a.sessionId}.jsonl`);
     expect(await lib.catchUp(a.sessionId)).toBe(0);
-    // a turn in Claude Web
+    // a turn in WebAI
     const rows = () => fs.readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
     const last = rows().filter((r) => r.uuid).at(-1);
-    fs.appendFileSync(file, JSON.stringify({ ...last, uuid: 'claude-turn', parentUuid: last.uuid, timestamp: new Date().toISOString(), type: 'user', message: { role: 'user', content: '在 Claude Web 里说的' } }) + '\n');
+    fs.appendFileSync(file, JSON.stringify({ ...last, uuid: 'claude-turn', parentUuid: last.uuid, timestamp: new Date().toISOString(), type: 'user', message: { role: 'user', content: '在 WebAI 里说的' } }) + '\n');
     // then two messages in the harness
     said = [...messages,
       { type: 'user', message: { role: 'user', content: [{ type: 'text', text: '回到 harness 又问了一句' }] } },

@@ -41,7 +41,7 @@ describe('wslEnv', () => {
 });
 
 describe('rewriteMcpForWsl', () => {
-  const exe = 'C:\\Program Files\\Claude Web\\Claude Web.exe';
+  const exe = 'C:\\Program Files\\WebAI\\WebAI.exe';
   const servers = {
     'claude-web-memory': { type: 'stdio' as const, command: exe, args: ['C:\\app\\memory\\mcp.js', '--cwd', '\\\\wsl.localhost\\Ubuntu\\home\\me'], env: { ELECTRON_RUN_AS_NODE: '1' } },
     web: { type: 'stdio' as const, command: exe, args: ['C:\\app\\web\\mcp.js'], env: { ELECTRON_RUN_AS_NODE: '1', CW_WEB_URL: 'http://127.0.0.1:3090/web', CW_WEB_TOKEN_FILE: 'C:\\Users\\me\\.claude-web\\web.token' } },
@@ -49,7 +49,7 @@ describe('rewriteMcpForWsl', () => {
   it('interop on: the Windows program through /mnt, arguments stay Windows paths, env crosses via WSLENV /u', () => {
     const r = rewriteMcpForWsl(servers, { interop: true });
     expect(r.dropped).toEqual([]);
-    expect(r.servers.web.command).toBe('/mnt/c/Program Files/Claude Web/Claude Web.exe');
+    expect(r.servers.web.command).toBe('/mnt/c/Program Files/WebAI/WebAI.exe');
     expect(r.servers.web.args).toEqual(['C:\\app\\web\\mcp.js']);
     expect(r.servers.web.env.WSLENV.split(':').sort()).toEqual(['CW_WEB_TOKEN_FILE/u', 'CW_WEB_URL/u', 'ELECTRON_RUN_AS_NODE/u']);
     expect(r.servers['claude-web-memory'].args[2]).toBe('\\\\wsl.localhost\\Ubuntu\\home\\me');

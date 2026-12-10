@@ -7,5 +7,5 @@ self.addEventListener('fetch', (e) => {
   // relative to where the app lives (the scope is sw.js's folder), not to the origin's root
   const base = new URL(self.registration.scope).pathname;
   if (url.pathname.startsWith(base + 'api/') || url.pathname === base + 'ws') return;
-  e.respondWith(fetch(e.request).catch(() => caches.match(e.request).then((r) => r || new Response('离线：无法连接 Claude Web 服务', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } }))));
+  e.respondWith(fetch(e.request).catch(() => caches.match(e.request).then((r) => r || new Response('离线：无法连接 WebAI 服务', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } }))));
 });

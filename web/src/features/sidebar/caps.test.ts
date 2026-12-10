@@ -73,14 +73,14 @@ describe('deleteTargets', () => {
   it('imported sessions are deleted from their source, Claude sessions from Claude Code', () => {
     expect(deleteTargets([s('codex-1', { agent: 'codex', caps: CODEX }), s('c1')], names)).toBe('从 Codex、Claude Code 删除');
   });
-  it("claude-web's own agent session is deleted from Claude Web only", () => {
-    expect(deleteTargets([s('uuid-own', { agent: 'codex' })], names)).toBe('从 Claude Web 删除');
+  it("claude-web's own agent session is deleted from WebAI only", () => {
+    expect(deleteTargets([s('uuid-own', { agent: 'codex' })], names)).toBe('从 WebAI 删除');
   });
   it('a merged session (backed by a joined source that can delete) is ALSO deleted from that source', () => {
-    expect(deleteTargets([s('uuid-m', { agent: 'codex', caps: CODEX, mergedFrom: 'codex-t1' })], names)).toBe('从 Claude Web 删除，并同时从 Codex 删除它的原始记录');
+    expect(deleteTargets([s('uuid-m', { agent: 'codex', caps: CODEX, mergedFrom: 'codex-t1' })], names)).toBe('从 WebAI 删除，并同时从 Codex 删除它的原始记录');
   });
   it('a merged session whose source cannot delete stays in the source', () => {
-    expect(deleteTargets([s('uuid-m', { agent: 'opencode', caps: READONLY, mergedFrom: 'opencode-x' })], names)).toBe('从 Claude Web 删除');
+    expect(deleteTargets([s('uuid-m', { agent: 'opencode', caps: READONLY, mergedFrom: 'opencode-x' })], names)).toBe('从 WebAI 删除');
   });
 });
 

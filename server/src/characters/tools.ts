@@ -82,7 +82,7 @@ export function cafePluginDir(root = path.join(dataDir(), 'runtime', 'plugins'))
   const dir = path.join(root, 'cafe');
   try {
     const files: [string, string][] = [
-      [path.join(dir, '.claude-plugin', 'plugin.json'), JSON.stringify({ name: 'cafe', version: '1.0.0', description: tr('Claude Web 网吧: make pixel characters for the cafe view of sub-agents.') }, null, 2)],
+      [path.join(dir, '.claude-plugin', 'plugin.json'), JSON.stringify({ name: 'cafe', version: '1.0.0', description: tr('WebAI 网吧: make pixel characters for the cafe view of sub-agents.') }, null, 2)],
       [path.join(dir, 'skills', 'cafe-character', 'SKILL.md'), SKILL_MD],
     ];
     for (const [f, body] of files) {

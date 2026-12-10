@@ -29,5 +29,5 @@ export async function pickFolder(o: { title?: string; start?: string } = {}): Pr
     r = { unavailable: 'no-dialog' };
   }
   if (typeof r === 'string' || r === null) return r;
-  return dlg.folder(o.title ?? tr('选择工作目录'), serverFolders, { start: o.start, message: r.unavailable === 'remote' ? tr('这里列的是运行 Claude Web 的那台电脑上的文件夹。') : undefined });
+  return dlg.folder(o.title ?? tr('选择工作目录'), serverFolders, { start: o.start, message: r.unavailable === 'remote' ? tr('这里列的是运行 WebAI 的那台电脑上的文件夹。') : undefined });
 }

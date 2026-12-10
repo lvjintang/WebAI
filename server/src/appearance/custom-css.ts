@@ -23,7 +23,7 @@ export interface CustomCss {
 /** What a new custom.css starts with: what it is for, the hooks the app keeps stable, an example. */
 export function customCssTemplate(): string {
   const lines = [
-    tr('Claude Web 自定义样式'),
+    tr('WebAI 自定义样式'),
     '',
     tr('这个文件在内置样式之后加载，保存后所有窗口立即生效（桌面版、浏览器、手机）。应用更新不会动它。'),
     tr('改坏了：删掉这里的规则，或者给文件改个名；也可以在 设置 → 外观 → 自定义样式 里先关掉。'),

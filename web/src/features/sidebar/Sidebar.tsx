@@ -469,7 +469,7 @@ export function Sidebar({ onNew }: { onNew: () => void }) {
     <>
       <div className="sb-top">
         {mobile
-          ? <span className="brand"><span className="logo"><AppLogo size={20} /></span>Claude Web</span>
+          ? <span className="brand"><span className="logo"><AppLogo size={20} /></span>WebAI</span>
           : <BrandMenu open={menu === 'app'} toggle={toggleMenu('app')} close={() => closeMenu('app')} />}
         {/* a desktop: [logo ▾] [⧉] … [← →]; the phone's drawer closes with the × at its far end (the plan's drawer) */}
         {!mobile && <button className="icon-btn sb-collapse" data-id={top('collapse')} title={tr('收起侧栏 ({modKey}+B)', { modKey })} aria-label={tr('收起侧栏')} onClick={() => useStore.setState({ sidebarOpen: false })}><Icon name="sidebar" size={16} /></button>}
@@ -666,8 +666,8 @@ function BrandMenu({ open, toggle, close }: { open: boolean; toggle: (e: React.M
         type="button"
         className={clsx('sb-brand', open && 'on')}
         data-id={'app-menu' satisfies TopId}
-        title={tr('Claude Web 菜单')}
-        aria-label={tr('Claude Web 菜单')}
+        title={tr('WebAI 菜单')}
+        aria-label={tr('WebAI 菜单')}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={(e) => {

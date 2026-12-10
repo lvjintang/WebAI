@@ -211,7 +211,7 @@ function guessName(ua: string) {
 
 /** The /pair page: reads the code from the URL fragment, asks for a device name, stores the token and opens the app. */
 export function pairPage() {
-  return `<!doctype html><html lang="${getLocale() === 'zh' ? 'zh-CN' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)"><title>${tr('配对 · Claude Web')}</title>
+  return `<!doctype html><html lang="${getLocale() === 'zh' ? 'zh-CN' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)"><title>${tr('配对 · WebAI')}</title>
 <style>:root{--g:#f7f6f2;--c:#fefdfc;--f:#1c1917;--f2:#67625f;--e:#be2a27;--r:#a94900;--pf:#fefdfc}
 @media (prefers-color-scheme:dark){:root{--g:#12110f;--c:#1b1a18;--f:#eeedea;--f2:#a5a39e;--e:#ff8179;--r:#f9a56e;--pf:#1b1a18}}
 body{margin:0;font:16px Inter,system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;background:var(--g);color:var(--f);display:flex;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -222,7 +222,7 @@ input{width:100%;box-sizing:border-box;font:inherit;height:48px;padding:0 14px;b
 input.code{height:60px;font-size:26px;letter-spacing:8px;text-align:center;font-family:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
 button{margin-top:22px;width:100%;font:inherit;font-weight:600;height:48px;border:0;border-radius:999px;background:var(--f);color:var(--pf);touch-action:manipulation;transition:transform .12s cubic-bezier(.23,1,.32,1)}button:active{transform:scale(.98)}
 .err{color:var(--e);font-size:13px;margin-top:12px;min-height:18px}
-@media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}</style></head><body><div class="card"><h1><i>✱</i>${tr('配对这台设备')}</h1><p>${tr('输入电脑上 Claude Web「远程访问」里显示的 6 位配对码。')}</p>
+@media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}</style></head><body><div class="card"><h1><i>✱</i>${tr('配对这台设备')}</h1><p>${tr('输入电脑上 WebAI「远程访问」里显示的 6 位配对码。')}</p>
 <form id="f"><label>${tr('配对码')}</label><input class="code" id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required><label>${tr('设备名称')}</label><input id="name" placeholder="${tr('例如 我的手机')}"><button>${tr('配对并打开')}</button><div class="err" id="err"></div></form></div>
 <script>const c=location.hash.slice(1);if(/^\\d{6}$/.test(c))document.getElementById('code').value=c;
 document.getElementById('f').onsubmit=async(e)=>{e.preventDefault();const err=document.getElementById('err');err.textContent='';

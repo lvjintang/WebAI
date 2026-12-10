@@ -8,50 +8,50 @@ import { MAC_SWAP_SCRIPT, REQUIRED_MARK, firstLine, isRequired, linuxPackage, ma
 describe('which builds update themselves', () => {
   it('the Windows installer and a Mac app that can replace itself; portable, a Mac app that cannot, and Linux get a download link', () => {
     expect(updateMode('win32', {})).toBe('auto');
-    expect(updateMode('win32', { PORTABLE_EXECUTABLE_FILE: 'D:\\apps\\ClaudeWeb-0.1.2-portable.exe' })).toBe('manual');
+    expect(updateMode('win32', { PORTABLE_EXECUTABLE_FILE: 'D:\\apps\\WebAI-0.1.2-portable.exe' })).toBe('manual');
     expect(updateMode('darwin', {}, true)).toBe('auto');
     expect(updateMode('darwin', {})).toBe('manual');
     expect(updateMode('linux', {}, true)).toBe('manual');
   });
 
   it('the .app a Mac main process runs from', () => {
-    expect(macBundle('/Applications/Claude Web.app/Contents/MacOS/Claude Web')).toBe('/Applications/Claude Web.app');
-    expect(macBundle('/Users/me/my.app.d/Claude Web.app/Contents/MacOS/Claude Web')).toBe('/Users/me/my.app.d/Claude Web.app');
+    expect(macBundle('/Applications/WebAI.app/Contents/MacOS/WebAI')).toBe('/Applications/WebAI.app');
+    expect(macBundle('/Users/me/my.app.d/WebAI.app/Contents/MacOS/WebAI')).toBe('/Users/me/my.app.d/WebAI.app');
     expect(macBundle('/usr/local/bin/electron')).toBeNull();
-    expect(macBundle('C:\\Program Files\\Claude Web\\Claude Web.exe')).toBeNull();
+    expect(macBundle('C:\\Program Files\\WebAI\\WebAI.exe')).toBeNull();
   });
 
   it('a Mac app cannot replace itself when it runs from source, is translocated (opened from Downloads / a dmg) or sits in a folder it cannot write', () => {
-    const bundle = '/Applications/Claude Web.app';
+    const bundle = '/Applications/WebAI.app';
     expect(macSelfUpdateBlocker({ packaged: true, bundle, writable: true })).toBeNull();
     expect(macSelfUpdateBlocker({ packaged: false, bundle, writable: true })).toBe('dev');
     expect(macSelfUpdateBlocker({ packaged: true, bundle: null, writable: false })).toBe('not-bundle');
-    expect(macSelfUpdateBlocker({ packaged: true, bundle: '/private/var/folders/x/T/AppTranslocation/1F2E/d/Claude Web.app', writable: true })).toBe('translocated');
-    expect(macSelfUpdateBlocker({ packaged: true, bundle: '/Volumes/Claude Web 0.3.0/Claude Web.app', writable: false })).toBe('read-only');
+    expect(macSelfUpdateBlocker({ packaged: true, bundle: '/private/var/folders/x/T/AppTranslocation/1F2E/d/WebAI.app', writable: true })).toBe('translocated');
+    expect(macSelfUpdateBlocker({ packaged: true, bundle: '/Volumes/WebAI 0.3.0/WebAI.app', writable: false })).toBe('read-only');
   });
 
   it("what this Mac replaces itself from in latest-mac.yml: its architecture's dmg (a zip from a release of 0.5.18 or before), Rosetta takes arm64, none without a checksum", () => {
     const files = [
-      { url: 'ClaudeWeb-0.5.19-mac-x64.zip', sha512: 'a', size: 1 },
-      { url: 'ClaudeWeb-0.5.19-mac-x64.dmg', sha512: 'b', size: 1 },
-      { url: 'ClaudeWeb-0.5.19-mac-arm64.zip', sha512: 'c', size: 1 },
-      { url: 'ClaudeWeb-0.5.19-mac-arm64.dmg', sha512: 'd', size: 1 },
+      { url: 'WebAI-0.5.19-mac-x64.zip', sha512: 'a', size: 1 },
+      { url: 'WebAI-0.5.19-mac-x64.dmg', sha512: 'b', size: 1 },
+      { url: 'WebAI-0.5.19-mac-arm64.zip', sha512: 'c', size: 1 },
+      { url: 'WebAI-0.5.19-mac-arm64.dmg', sha512: 'd', size: 1 },
     ];
     expect(macPayload(files, 'arm64')?.sha512).toBe('d');
     expect(macPayload(files, 'x64')?.sha512).toBe('b');
     expect(macPayload(files, 'x64', true)?.sha512).toBe('d');
     // releases after 0.5.19 carry no zip; those of 0.5.18 and before (and a dmg without a checksum) still work from the zip
-    expect(macPayload(files.filter((f) => f.url.endsWith('.dmg')), 'arm64')?.url).toBe('ClaudeWeb-0.5.19-mac-arm64.dmg');
-    expect(macPayload(files.filter((f) => f.url.endsWith('.zip')), 'arm64')?.url).toBe('ClaudeWeb-0.5.19-mac-arm64.zip');
-    expect(macPayload([{ url: 'ClaudeWeb-0.5.19-mac-arm64.dmg' }, files[2]], 'arm64')?.url).toBe('ClaudeWeb-0.5.19-mac-arm64.zip');
+    expect(macPayload(files.filter((f) => f.url.endsWith('.dmg')), 'arm64')?.url).toBe('WebAI-0.5.19-mac-arm64.dmg');
+    expect(macPayload(files.filter((f) => f.url.endsWith('.zip')), 'arm64')?.url).toBe('WebAI-0.5.19-mac-arm64.zip');
+    expect(macPayload([{ url: 'WebAI-0.5.19-mac-arm64.dmg' }, files[2]], 'arm64')?.url).toBe('WebAI-0.5.19-mac-arm64.zip');
     // latest-mac.yml overwritten by the other mac job (macos-ci 发版收尾): only one architecture left
     expect(macPayload(files.slice(2), 'x64')).toBeNull();
-    expect(macPayload([{ url: 'ClaudeWeb-0.5.19-mac-arm64.dmg' }], 'arm64')).toBeNull();
+    expect(macPayload([{ url: 'WebAI-0.5.19-mac-arm64.dmg' }], 'arm64')).toBeNull();
     expect(macPayload(undefined, 'arm64')).toBeNull();
   });
 
   it('release files: GitHub by tag, a generic feed next to its yml, full URLs as they are', () => {
-    expect(releaseFileUrl('o/r', '0.3.0', 'ClaudeWeb-0.3.0-mac-arm64.zip')).toBe('https://github.com/o/r/releases/download/v0.3.0/ClaudeWeb-0.3.0-mac-arm64.zip');
+    expect(releaseFileUrl('o/r', '0.3.0', 'WebAI-0.3.0-mac-arm64.zip')).toBe('https://github.com/o/r/releases/download/v0.3.0/WebAI-0.3.0-mac-arm64.zip');
     expect(releaseFileUrl('o/r', '0.3.0', 'a.zip', 'http://127.0.0.1:9/feed//')).toBe('http://127.0.0.1:9/feed/a.zip');
     expect(releaseFileUrl('o/r', '0.3.0', 'https://cdn.example/a.zip')).toBe('https://cdn.example/a.zip');
   });
@@ -70,8 +70,8 @@ describe.skipIf(process.platform === 'win32')('the swap script', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cw-swap-'));
     const apps = path.join(root, 'Applications');
     const stage = path.join(root, 'update');
-    const app = path.join(apps, 'Claude Web.app');
-    const fresh = path.join(stage, 'new', 'Claude Web.app');
+    const app = path.join(apps, 'WebAI.app');
+    const fresh = path.join(stage, 'new', 'WebAI.app');
     for (const [dir, v] of [[app, 'old'], [fresh, 'new']]) {
       fs.mkdirSync(path.join(dir, 'Contents'), { recursive: true });
       fs.writeFileSync(path.join(dir, 'Contents', 'v'), v);
@@ -147,22 +147,22 @@ describe('release notes', () => {
 describe('where a build that cannot update itself downloads from', () => {
   const repo = 'ypyik0669/claude-web';
   it('its own kind of file, for this machine', () => {
-    expect(manualDownloadUrl({ repo, version: '0.1.3', platform: 'darwin', arch: 'arm64' })).toBe('https://github.com/ypyik0669/claude-web/releases/download/v0.1.3/ClaudeWeb-0.1.3-mac-arm64.dmg');
-    expect(manualDownloadUrl({ repo, version: '0.1.3', platform: 'darwin', arch: 'x64' })).toBe('https://github.com/ypyik0669/claude-web/releases/download/v0.1.3/ClaudeWeb-0.1.3-mac-x64.dmg');
+    expect(manualDownloadUrl({ repo, version: '0.1.3', platform: 'darwin', arch: 'arm64' })).toBe('https://github.com/ypyik0669/claude-web/releases/download/v0.1.3/WebAI-0.1.3-mac-arm64.dmg');
+    expect(manualDownloadUrl({ repo, version: '0.1.3', platform: 'darwin', arch: 'x64' })).toBe('https://github.com/ypyik0669/claude-web/releases/download/v0.1.3/WebAI-0.1.3-mac-x64.dmg');
     // the Intel build running under Rosetta on Apple Silicon: offer the native one
     expect(manualDownloadUrl({ repo, version: '0.1.3', platform: 'darwin', arch: 'x64', arm64Translated: true })).toMatch(/mac-arm64\.dmg$/);
     // Windows: the installer, also for a portable exe of 0.5.18 and before (releases carry none since 0.5.19)
-    expect(manualDownloadUrl({ repo, version: '0.5.19', platform: 'win32', arch: 'x64' })).toMatch(/\/ClaudeWeb-0\.5\.19-win-x64\.exe$/);
+    expect(manualDownloadUrl({ repo, version: '0.5.19', platform: 'win32', arch: 'x64' })).toMatch(/\/WebAI-0\.5\.19-win-x64\.exe$/);
     // Linux: the kind it was installed as; unpacked, or not x64 (nothing published for it): the release page
-    expect(manualDownloadUrl({ repo, version: '0.5.19', platform: 'linux', arch: 'x64', linux: 'appimage' })).toBe('https://github.com/ypyik0669/claude-web/releases/download/v0.5.19/ClaudeWeb-0.5.19-linux-x86_64.AppImage');
-    expect(manualDownloadUrl({ repo, version: '0.5.19', platform: 'linux', arch: 'x64', linux: 'deb' })).toBe('https://github.com/ypyik0669/claude-web/releases/download/v0.5.19/ClaudeWeb-0.5.19-linux-amd64.deb');
+    expect(manualDownloadUrl({ repo, version: '0.5.19', platform: 'linux', arch: 'x64', linux: 'appimage' })).toBe('https://github.com/ypyik0669/claude-web/releases/download/v0.5.19/WebAI-0.5.19-linux-x86_64.AppImage');
+    expect(manualDownloadUrl({ repo, version: '0.5.19', platform: 'linux', arch: 'x64', linux: 'deb' })).toBe('https://github.com/ypyik0669/claude-web/releases/download/v0.5.19/WebAI-0.5.19-linux-amd64.deb');
     expect(manualDownloadUrl({ repo, version: '0.5.19', platform: 'linux', arch: 'x64' })).toBe(releasePage(repo, '0.5.19'));
     expect(manualDownloadUrl({ repo, version: '0.5.19', platform: 'linux', arch: 'arm64', linux: 'deb' })).toBe(releasePage(repo, '0.5.19'));
-    expect(manualDownloadUrl({ repo, version: '9.9.9', platform: 'darwin', arch: 'arm64', feed: 'http://127.0.0.1:5000/feed' })).toBe('http://127.0.0.1:5000/feed/ClaudeWeb-9.9.9-mac-arm64.dmg');
+    expect(manualDownloadUrl({ repo, version: '9.9.9', platform: 'darwin', arch: 'arm64', feed: 'http://127.0.0.1:5000/feed' })).toBe('http://127.0.0.1:5000/feed/WebAI-9.9.9-mac-arm64.dmg');
   });
 
   it('how a Linux build was installed: APPIMAGE for an AppImage, resources/package-type for the deb', () => {
-    expect(linuxPackage({ APPIMAGE: '/home/me/Apps/ClaudeWeb-0.5.19-linux-x86_64.AppImage' }, null)).toBe('appimage');
+    expect(linuxPackage({ APPIMAGE: '/home/me/Apps/WebAI-0.5.19-linux-x86_64.AppImage' }, null)).toBe('appimage');
     expect(linuxPackage({ APPIMAGE: '/x.AppImage' }, 'deb')).toBe('appimage');
     expect(linuxPackage({}, 'deb\n')).toBe('deb');
     expect(linuxPackage({}, 'rpm')).toBeUndefined();

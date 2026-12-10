@@ -32,7 +32,7 @@ beforeAll(async () => {
       const out = body?.tool === 'browser_screenshot'
         ? { content: [{ type: 'text', text: 'shot' }, { type: 'image', data: 'QUJD', mimeType: 'image/png' }] }
         : body?.tool === 'browser_click'
-          ? { content: [{ type: 'text', text: '这个操作需要桌面版 Claude Web 的内置浏览器（现在没有桌面窗口连着）。' }], isError: true }
+          ? { content: [{ type: 'text', text: '这个操作需要桌面版 WebAI 的内置浏览器（现在没有桌面窗口连着）。' }], isError: true }
           : { content: [{ type: 'text', text: `${body?.tool} for ${body?.sessionId}: ${JSON.stringify(body?.args)}` }] };
       res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(out));
     });
@@ -131,7 +131,7 @@ describe('the web MCP server over stdio', () => {
     try {
       const r = (await m.rpc('tools/call', { name: 'web_search', arguments: { query: 'q' } })).result;
       expect(r.isError).toBe(true);
-      expect(r.content[0].text).toContain('连不上启动它的 Claude Web');
+      expect(r.content[0].text).toContain('连不上启动它的 WebAI');
       expect(hits[0].auth).toBe('Bearer not-the-secret');
       expect((await m.rpc('ping')).result).toEqual({});
     } finally {
@@ -276,7 +276,7 @@ describe('callServer', () => {
     expect((await callServer('web_search', {}, { CW_WEB_URL: 'https://example.com' })).isError).toBe(true);
     const dead = await callServer('web_search', {}, { CW_WEB_URL: 'http://127.0.0.1:9', CW_WEB_TOKEN: SECRET });
     expect(dead.isError).toBe(true);
-    expect(JSON.stringify(dead.content)).toContain('连不上 Claude Web');
+    expect(JSON.stringify(dead.content)).toContain('连不上 WebAI');
   });
 
   it('gives up on a server that never answers', async () => {

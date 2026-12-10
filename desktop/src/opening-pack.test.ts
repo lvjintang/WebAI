@@ -8,7 +8,7 @@ import {
 } from './opening-pack';
 
 describe('开场 · which one a start shows', () => {
-  it('the settings and their defaults: Claude Web 娘, the day\'s first start, full, no sound', () => {
+  it('the settings and their defaults: WebAI 娘, the day\'s first start, full, no sound', () => {
     expect(openingSettings({})).toEqual({ pack: DEFAULT_PACK, when: 'always', full: true, sound: true });
     expect(openingSettings({ 'ui.opening.when': 'daily', 'ui.opening.sound': false })).toMatchObject({ when: 'daily', sound: false });
     expect(openingSettings({ 'ui.opening.pack': 'ignite', 'ui.opening.when': 'always', 'ui.opening.length': 'short', 'ui.opening.sound': true })).toEqual({ pack: 'ignite', when: 'always', full: false, sound: true });

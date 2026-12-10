@@ -321,7 +321,7 @@ function openingNow(): PhoneOpening | null {
   if (pref.when === 'never') return null;
   const full = playsFull(pref.when, pref.full, firstStartToday(OPENING_DAY_KEY));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const op = phoneOpening(document.body, { portrait, full, reduced, label: tr('Claude Web 正在打开') });
+  const op = phoneOpening(document.body, { portrait, full, reduced, label: tr('WebAI 正在打开') });
   // a tap: straight to its end frame (and on, when nothing waits behind it)
   op.el.addEventListener('click', () => op.skip());
   return op;
@@ -573,7 +573,7 @@ function view(s: Session, v: SessionView, title: string): void {
       offerInstall();
       return;
     case 'updating':
-      ui.setBar({ text: tr('电脑上的 Claude Web 更新了，正在取新版本的界面文件…'), tone: 'info', busy: true });
+      ui.setBar({ text: tr('电脑上的 WebAI 更新了，正在取新版本的界面文件…'), tone: 'info', busy: true });
       return;
     case 'refused':
       ui.setBar({ text: v.text, tone: 'warn', closable: true });

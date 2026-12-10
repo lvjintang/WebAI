@@ -23,7 +23,7 @@ describe('开场动画', () => {
     expect(openingHold(1000, 1000 + 15_000)).toBe(0);
   });
   it('one self-contained page: the kit wordmark and logo, reduced motion honoured, no preview tools, the note escaped', () => {
-    const h = openingHtml({ dark: false, lang: 'zh', title: 'Claude Web', note: '<b>慢</b>' });
+    const h = openingHtml({ dark: false, lang: 'zh', title: 'WebAI', note: '<b>慢</b>' });
     expect(h).toContain('<span class="op-claude">Claude</span><span class="op-web">Web</span>');
     expect(h).toContain('#faf9f6');
     expect(h).toContain('fill="#FF5A1F"');
@@ -37,7 +37,7 @@ describe('开场动画', () => {
     expect(OPENING_CREDIT).toBe('Super NB');
     const h = openingHtml({ dark: false, lang: 'zh', title: 'x' });
     expect(h).toContain('<span class="op-by">by</span> Super NB');
-    expect(h).toContain('aria-label="Claude Web · by Super NB"');
+    expect(h).toContain('aria-label="WebAI · by Super NB"');
     expect(h).not.toMatch(/by<\/span> Super</);
   });
   it('`still` (开场 set to 不放): the last frame at once, no frames asked for', () => {
@@ -64,7 +64,7 @@ function scriptOf(h: string) {
 
 const TEXT = { skip: '点一下跳过', waiting: '正在启动…', soundOn: '开声音', soundOff: '关声音', tap: '点一下播放' };
 const video = (o: Partial<FancyOpeningOptions> = {}) => fancyOpeningHtml({
-  kind: 'video', lang: 'zh', title: 'Claude Web', full: true, sound: false, ground: '#12110f', dark: true,
+  kind: 'video', lang: 'zh', title: 'WebAI', full: true, sound: false, ground: '#12110f', dark: true,
   video: { intro: 'cw-opening://pack/claude-web-chan/intro.mp4', logoAt: 9.71, shortFrom: 6.6, maxSeconds: 12 }, text: TEXT, ...o,
 });
 /** the page's script parsed and its config taken back out */
@@ -127,7 +127,7 @@ describe('开场动画 · 人设版 / 点火', () => {
     expect(configOf(p).mode).toBe('preview');
   });
   it('点火: no film and no sound button; its palette follows the ground; 简短 is the same scene twice as fast', () => {
-    const h = fancyOpeningHtml({ kind: 'ignite', lang: 'en', title: 'Claude Web', full: false, sound: true, ground: '#f7f6f2', dark: false, text: TEXT });
+    const h = fancyOpeningHtml({ kind: 'ignite', lang: 'en', title: 'WebAI', full: false, sound: true, ground: '#f7f6f2', dark: false, text: TEXT });
     expect(h).not.toContain('<video');
     expect(h).not.toContain('class="snd"');
     expect(h).toContain('class="glow"');
@@ -151,7 +151,7 @@ describe('开场动画 · 人设版 / 点火', () => {
 });
 
 const cspOf = (h: string) => /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(h)![1];
-const drawn = (kind: 'ignite' | 'stars' | 'ascii', o: Partial<FancyOpeningOptions> = {}) => fancyOpeningHtml({ kind, lang: 'zh', title: 'Claude Web', full: true, sound: false, ground: '#12110f', dark: true, text: TEXT, ...o });
+const drawn = (kind: 'ignite' | 'stars' | 'ascii', o: Partial<FancyOpeningOptions> = {}) => fancyOpeningHtml({ kind, lang: 'zh', title: 'WebAI', full: true, sound: false, ground: '#12110f', dark: true, text: TEXT, ...o });
 
 describe('开场动画 · 星图 / 字符雨 (轻量版的另外两幕)', () => {
   it('the three drawn scenes and their timelines (the proposal demo\'s): 点火 and 星图 alike, 字符雨 a little later', () => {
@@ -197,7 +197,7 @@ describe('开场动画 · 星图 / 字符雨 (轻量版的另外两幕)', () => 
 });
 
 describe('开场动画 · 网吧开门', () => {
-  const cafe = (o: Partial<FancyOpeningOptions> = {}) => fancyOpeningHtml({ kind: 'cafe', lang: 'zh', title: 'Claude Web', full: true, sound: false, ground: '#f7f6f2', dark: false, cafe: { src: CAFE_SCRIPT_URL, sign: 'Claude 网吧', room: '包间' }, text: TEXT, ...o });
+  const cafe = (o: Partial<FancyOpeningOptions> = {}) => fancyOpeningHtml({ kind: 'cafe', lang: 'zh', title: 'WebAI', full: true, sound: false, ground: '#f7f6f2', dark: false, cafe: { src: CAFE_SCRIPT_URL, sign: 'Claude 网吧', room: '包间' }, text: TEXT, ...o });
   it('the 3D cafe on its canvas, the logo lighting up over it (dark like the film); 点火 waits hidden for a machine without WebGL', () => {
     const h = cafe();
     expect(h).toContain('<canvas class="cafe" aria-hidden="true"></canvas>');
@@ -222,7 +222,7 @@ describe('开场动画 · 网吧开门', () => {
 });
 
 describe('开场动画 · 网页包 (index.html in a sandboxed frame)', () => {
-  const web = (o: Partial<FancyOpeningOptions> = {}) => fancyOpeningHtml({ kind: 'web', lang: 'zh', title: 'Claude Web', full: true, sound: false, ground: '#12110f', dark: true, web: { html: null, maxSeconds: 9 }, text: TEXT, ...o });
+  const web = (o: Partial<FancyOpeningOptions> = {}) => fancyOpeningHtml({ kind: 'web', lang: 'zh', title: 'WebAI', full: true, sound: false, ground: '#12110f', dark: true, web: { html: null, maxSeconds: 9 }, text: TEXT, ...o });
   it('a start asks the shell for the page (it is not in the data: URL); the frame is sandboxed, never clicked, cut at its limit', () => {
     const h = web();
     const cfg = configOf(h);

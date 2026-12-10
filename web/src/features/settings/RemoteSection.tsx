@@ -145,7 +145,7 @@ export function RemoteSection() {
                 )}
                 <div className="pair-code">{pair.code}</div>
                 {shown === 'anywhere' ? (
-                  <div className="sub">{tr('{left}s 后失效 · 用手机相机扫，或在手机上的 Claude Web 里点「扫码配对」，在哪都能连上这台电脑。iPhone 第一次照提示先加到主屏幕，从图标打开就自动配好。', { left })}</div>
+                  <div className="sub">{tr('{left}s 后失效 · 用手机相机扫，或在手机上的 WebAI 里点「扫码配对」，在哪都能连上这台电脑。iPhone 第一次照提示先加到主屏幕，从图标打开就自动配好。', { left })}</div>
                 ) : (
                   <div className="sub">{tr('{left}s 后失效 · 手机连同一个 Wi-Fi 扫码，或打开', { left })} <code>{pair.url.split('#')[0]}</code> {tr('手动输入')}</div>
                 )}

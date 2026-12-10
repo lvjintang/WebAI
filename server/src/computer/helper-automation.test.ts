@@ -177,7 +177,7 @@ describe('HelperAutomation.act', () => {
     expect(await auto.act({ action: 'invoke', ref: 'e2' }, { target, expect: expectLook })).toEqual({
       ok: false, changed: true, sent: 0, error: 'the window in front changed',
     });
-    helper.answers['uia.act'] = { ok: false, self: true, sent: 0, error: 'Claude Web itself is in the way' };
+    helper.answers['uia.act'] = { ok: false, self: true, sent: 0, error: 'WebAI itself is in the way' };
     expect(await auto.act({ action: 'invoke', ref: 'e2' }, { target, expect: expectLook })).toMatchObject({ ok: false, self: true });
   });
 

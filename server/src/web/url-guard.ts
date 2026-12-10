@@ -80,7 +80,7 @@ function classRefusal(c: HostClass, u: URL, o: GuardOptions): string | null {
   if (c === 'private') return REFUSED.private;
   if (c === 'loopback') {
     const port = Number(u.port || (u.protocol === 'https:' ? 443 : 80));
-    if (o.ownPorts?.includes(port)) return tr('这个地址是 Claude Web 自己，不能打开');
+    if (o.ownPorts?.includes(port)) return tr('这个地址是 WebAI 自己，不能打开');
   }
   return null;
 }

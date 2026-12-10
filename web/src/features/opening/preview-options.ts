@@ -30,7 +30,7 @@ export function openingOptions(req: PreviewRequest, mode: 'preview' | 'thumb', s
     kind: req.kind,
     mode,
     lang: getLocale(),
-    title: 'Claude Web',
+    title: 'WebAI',
     full: thumb ? false : fullOf(s),
     sound: thumb ? false : soundOf(s),
     reduced: s['ui.reduceMotion'] === true,

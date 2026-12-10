@@ -46,7 +46,7 @@ const READ_ONLY_OPS = new Set<BrowserOp>(['open', 'read', 'find']);
 const isLoopbackHost = (h: string) => h === 'localhost' || h.endsWith('.localhost') || h === '::1' || (net.isIPv4(h) && h.startsWith('127.'));
 
 const OP_TOOL: Record<BrowserOp, string> = { open: 'browser_open', read: 'browser_read', find: 'browser_find', click: 'browser_click', type: 'browser_type', key: 'browser_press_key', scroll: 'browser_scroll', back: 'browser_back', screenshot: 'browser_screenshot', search: 'web_search', computer: 'browser_computer', console: 'browser_console', network: 'browser_network', snapshot: 'browser_snapshot', wait: 'browser_wait', tabs: 'browser_tabs', viewport: 'browser_viewport', hover: 'browser_hover', drag: 'browser_drag', select: 'browser_select', eval: 'browser_eval' };
-export const NEEDS_DESKTOP = tr('这个操作需要桌面版 Claude Web 的内置浏览器（现在没有桌面窗口连着）。');
+export const NEEDS_DESKTOP = tr('这个操作需要桌面版 WebAI 的内置浏览器（现在没有桌面窗口连着）。');
 const needsDesktop = (op: BrowserOp) => tr('{NEEDS_DESKTOP}{v} 现在用不了；browser_open / browser_read / browser_find 可以照常读网页。', { NEEDS_DESKTOP, v: OP_TOOL[op] });
 
 /** browser_wait: how long by default, and at most (the window's command bound is 30 s). */

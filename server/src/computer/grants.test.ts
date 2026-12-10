@@ -12,9 +12,9 @@ const win = (name: string, description = name, title = `${description} window`, 
 const notepad = win('notepad', 'Notepad', 'Untitled - Notepad');
 const chrome = win('chrome', 'Google Chrome', 'Example Domain - Google Chrome');
 const explorer = win('explorer', 'Windows Explorer', 'Program Manager');
-const SELF_EXE = 'C:\\Program Files\\Claude Web\\Claude Web.exe';
-const desktopApp = win('Claude Web', 'Claude Web', 'Claude Web', SELF_EXE);
-const webTab = win('chrome', 'Google Chrome', 'Claude Web - Google Chrome');
+const SELF_EXE = 'C:\\Program Files\\WebAI\\WebAI.exe';
+const desktopApp = win('WebAI', 'WebAI', 'WebAI', SELF_EXE);
+const webTab = win('chrome', 'Google Chrome', 'WebAI - Google Chrome');
 const self = { exe: SELF_EXE };
 
 function granted(...names: string[]): Grants {
@@ -24,14 +24,14 @@ function granted(...names: string[]): Grants {
 }
 
 describe('the granted set', () => {
-  it('keeps one grant per spelling, and never Claude Web itself', () => {
+  it('keeps one grant per spelling, and never WebAI itself', () => {
     const g = new Grants();
     expect(g.any()).toBe(false);
     expect(g.add('Notepad')).toBe(true);
     expect(g.add('notepad.exe')).toBe(true); // the same name again
     expect(g.add(' Google Chrome ')).toBe(true);
     expect(g.names()).toEqual(['Notepad', 'Google Chrome']);
-    for (const s of ['Claude Web', 'claude-web', 'Claude Web.exe', 'CLAUDE_WEB', 'the claude web app', '', '   ', '--']) expect(g.add(s), s).toBe(false);
+    for (const s of ['WebAI', 'claude-web', 'WebAI.exe', 'CLAUDE_WEB', 'the claude web app', '', '   ', '--']) expect(g.add(s), s).toBe(false);
     expect(g.names()).toEqual(['Notepad', 'Google Chrome']);
     expect(g.any()).toBe(true);
   });
@@ -50,19 +50,19 @@ describe('the granted set', () => {
     expect(g.named('')).toBeUndefined();
   });
 
-  it('a name that is not Claude Web is not taken for it', () => {
+  it('a name that is not WebAI is not taken for it', () => {
     expect(namesSelf('Claude')).toBe(false); // the Claude desktop app is another program
     expect(namesSelf('Web')).toBe(false);
-    expect(namesSelf('Claude Web')).toBe(true);
+    expect(namesSelf('WebAI')).toBe(true);
     expect(namesSelf('claude-web')).toBe(true);
   });
 });
 
-describe('recognising Claude Web', () => {
+describe('recognising WebAI', () => {
   it('by its executable, whatever the title, and by its title, whatever the program', () => {
     expect(isSelf(desktopApp, self)).toBe(true);
     expect(isSelf({ ...desktopApp, title: 'something else' }, self)).toBe(true);
-    expect(isSelf({ ...desktopApp, exe: 'c:/program files/claude web/CLAUDE WEB.EXE', title: '' }, self)).toBe(true);
+    expect(isSelf({ ...desktopApp, exe: 'c:/program files/webai/WEBAI.EXE', title: '' }, self)).toBe(true);
     expect(isSelf(webTab, {})).toBe(true); // the web version: a browser tab
     expect(isSelf({ ...chrome, title: 'claude web' }, {})).toBe(true);
     expect(isSelf(chrome, self)).toBe(false);
@@ -164,7 +164,7 @@ describe('the gate', () => {
     expect(nothing.ok).toBe(false);
   });
 
-  it('never Claude Web itself: in front, or under the pointer, whatever was granted', () => {
+  it('never WebAI itself: in front, or under the pointer, whatever was granted', () => {
     // a grant that happens to cover the program it runs in
     const g = granted('Notepad', 'Chrome', 'Claude');
     const front = gate('input', g, { fg: desktopApp }, self);
@@ -174,7 +174,7 @@ describe('the gate', () => {
     const tab = gate('input', g, { fg: webTab }, {});
     expect(tab.ok).toBe(false);
     if (!tab.ok) expect(tab.reason).toBe('self');
-    // a granted app in front, the pointer on Claude Web's approval button
+    // a granted app in front, the pointer on WebAI's approval button
     const under = gate('input', g, { fg: notepad, under: [at(desktopApp, '(900, 700)')] }, self);
     expect(under.ok).toBe(false);
     if (!under.ok) { expect(under.reason).toBe('self'); expect(under.text).toContain('(900, 700)'); }

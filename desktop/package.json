@@ -2,7 +2,7 @@
   "name": "@claude-web/desktop",
   "private": true,
   "version": "0.5.19",
-  "description": "Claude Web desktop shell",
+  "description": "WebAI desktop shell",
   "main": "dist/main.js",
   "scripts": {
     "build": "tsc -p tsconfig.json",

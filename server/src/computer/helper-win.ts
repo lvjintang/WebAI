@@ -12,7 +12,7 @@
  *  - makes the process per-monitor DPI aware before anything else, so a screenshot is in real pixels and the pointer
  *    coordinates are the same pixels;
  *  - before any input it checks that the window in front (and the window under each target point) is still the one
- *    the caller looked at when it decided — and is not Claude Web itself. Otherwise it sends nothing and says so.
+ *    the caller looked at when it decided — and is not WebAI itself. Otherwise it sends nothing and says so.
  *
  * Every spawn passes windowsHide.
  */
@@ -195,7 +195,7 @@ const CSHARP = [
   '      return r == IntPtr.Zero ? h : r;',
   '    }',
   '',
-  '    // Claude Web itself: its own executable, or any window titled like it (the web version is a browser tab)',
+  '    // WebAI itself: its own executable, or any window titled like it (the web version is a browser tab)',
   '    static bool IsSelf(IntPtr hwnd) {',
   '      if (hwnd == IntPtr.Zero) return false;',
   '      if (selfTitle.Length > 0 && Title(hwnd).IndexOf(selfTitle, StringComparison.OrdinalIgnoreCase) >= 0) return true;',
@@ -282,7 +282,7 @@ const CSHARP = [
   '    static Dictionary<string, object> Blocked(string why, int sent) {',
   '      Dictionary<string, object> r = new Dictionary<string, object>();',
   '      r["ok"] = false; r[why] = true; r["sent"] = sent;',
-  '      r["error"] = why == "self" ? "Claude Web itself is in the way" : why == "changed" ? "the window in front changed" : "no expectation given";',
+  '      r["error"] = why == "self" ? "WebAI itself is in the way" : why == "changed" ? "the window in front changed" : "no expectation given";',
   '      return r;',
   '    }',
   '',
@@ -986,7 +986,7 @@ const CSHARP = [
   '      }',
   '      if (op == "activate") {',
   '        IntPtr h = new IntPtr(L(q["hwnd"]));',
-  '        if (IsSelf(h)) throw new Exception("Claude Web itself is never brought forward");',
+  '        if (IsSelf(h)) throw new Exception("WebAI itself is never brought forward");',
   '        r["front"] = Activate(h);',
   '        r["fg"] = Info(GetForegroundWindow());',
   '        return r;',

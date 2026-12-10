@@ -7,14 +7,14 @@ export const OPENING_TOOLS = [
   {
     name: 'opening_guide',
     title: 'How to make an opening',
-    description: 'The opening-pack skill: what a web opening pack is (one self-contained index.html that plays for a few seconds in a sandboxed frame without network when the Claude Web desktop app opens, then calls cwOpening.done() and the app lights up its logo), its limits, how to end it, the flow (draft → watch the trial run → refine → save → apply), and a complete example to start from. Read it before making an opening.',
+    description: 'The opening-pack skill: what a web opening pack is (one self-contained index.html that plays for a few seconds in a sandboxed frame without network when the WebAI desktop app opens, then calls cwOpening.done() and the app lights up its logo), its limits, how to end it, the flow (draft → watch the trial run → refine → save → apply), and a complete example to start from. Read it before making an opening.',
     inputSchema: { type: 'object', properties: {} },
     annotations: { title: 'How to make an opening', readOnlyHint: true },
   },
   {
     name: 'opening_draft',
     title: 'Draft an opening',
-    description: 'Keep a web opening pack as a draft (the same id replaces the previous draft) and play it once over the user\'s Claude Web window, the way it plays when the app opens. Answers with how it went — when it called cwOpening.done() (or that it was cut at its time limit), the errors it threw, its frame times — and pictures of its largest canvas during the run. Look at them and fix what is off before saving.',
+    description: 'Keep a web opening pack as a draft (the same id replaces the previous draft) and play it once over the user\'s WebAI window, the way it plays when the app opens. Answers with how it went — when it called cwOpening.done() (or that it was cut at its time limit), the errors it threw, its frame times — and pictures of its largest canvas during the run. Look at them and fix what is off before saving.',
     inputSchema: {
       type: 'object',
       properties: {

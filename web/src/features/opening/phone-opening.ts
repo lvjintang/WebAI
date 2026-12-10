@@ -1,5 +1,5 @@
 // The phone's opening (2026-11-20, the user after a real iPhone: 手机也要有动画). It was a still picture for a second;
-// now Claude Web 娘's portrait comes up out of the dark, embers rise, a line of fire runs round the gold logo behind
+// now WebAI 娘's portrait comes up out of the dark, embers rise, a line of fire runs round the gold logo behind
 // her and its letters flare, the orb in her hand ignites, then the logo and the wordmark come up below her.
 //
 // Framework-free (plain DOM + phone-opening.css, no app aliases): the app's PhoneSplash.tsx plays it when a phone
@@ -14,7 +14,7 @@ export interface PhoneOpeningOptions {
   full: boolean;
   /** 减少动态效果: the end frame at once, no embers, no fuse. */
   reduced: boolean;
-  /** The screen reader's name for it (「Claude Web 正在打开」). */
+  /** The screen reader's name for it (「WebAI 正在打开」). */
   label: string;
 }
 

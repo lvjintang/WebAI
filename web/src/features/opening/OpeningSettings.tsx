@@ -31,7 +31,7 @@ function usePacks(): OpeningInfo[] | null {
 /** A path on the machine the server runs on: the system's dialog on the desktop, else typed in. */
 async function pickVideo(): Promise<string | null> {
   if (desktop?.pickFile) return desktop.pickFile({ title: tr('选择开场视频'), filters: [{ name: tr('视频'), extensions: ['mp4', 'webm', 'mov'] }] });
-  const p = await dlg.prompt(tr('视频文件的完整路径'), '', { message: tr('运行 Claude Web 的那台电脑上的一个 mp4 / webm 文件，最多放前 12 秒。') });
+  const p = await dlg.prompt(tr('视频文件的完整路径'), '', { message: tr('运行 WebAI 的那台电脑上的一个 mp4 / webm 文件，最多放前 12 秒。') });
   return p?.trim() || null;
 }
 
@@ -159,14 +159,14 @@ function Card({ c, on, name, sub, thumb, onPick, onRemove }: { c: OpeningCard; o
   );
 }
 
-/** A pack's name as the card shows it: the built-in one's in the interface's language (its opening.json says 「Claude Web 娘」); the user's as they wrote it. */
-const packName = (p: OpeningInfo) => (p.builtin && p.id === DEFAULT_PACK ? tr('Claude Web 娘') : p.name);
+/** A pack's name as the card shows it: the built-in one's in the interface's language (its opening.json says 「WebAI 娘」); the user's as they wrote it. */
+const packName = (p: OpeningInfo) => (p.builtin && p.id === DEFAULT_PACK ? tr('WebAI 娘') : p.name);
 
 const requestFor = (c: OpeningCard | undefined): PreviewRequest =>
   !c ? { kind: 'ignite' } : c.kind === 'video' ? { kind: 'video', pack: c.pack } : c.kind === 'web' ? { kind: 'web', pack: c.pack } : c.kind === 'cafe' ? { kind: 'cafe' } : { kind: c.kind };
 
 /**
- * 开场动画: the cards (Claude Web 娘 · 点火 · 星图 · 字符雨 · 网吧开门 · the user's packs · 自己的视频) and 试放一次.
+ * 开场动画: the cards (WebAI 娘 · 点火 · 星图 · 字符雨 · 网吧开门 · the user's packs · 自己的视频) and 试放一次.
  * The chosen card is what a start plays (every start by default); a chosen pack that is gone plays 点火.
  */
 export function OpeningPicker({ label }: { label: string }) {
@@ -296,7 +296,7 @@ export function OpeningPacks() {
   return (
     <div className="section opening-packs">
       <h5>{tr('动画包')}</h5>
-      <Row label={tr('装别的开场')} hint={tr('视频或网页做的都行：一个文件夹，opening.json 写上名字、作者、许可。视频包和 Claude Web 娘的格式一样（intro 最多放 12 秒，loop 是放完留在后面的循环）；网页包是一个自带一切的 index.html，在沙盒里放、不联网，12 秒还没放完就换成点火。装之前写清作者和许可，别人的画按它自己的许可用。')}>
+      <Row label={tr('装别的开场')} hint={tr('视频或网页做的都行：一个文件夹，opening.json 写上名字、作者、许可。视频包和 WebAI 娘的格式一样（intro 最多放 12 秒，loop 是放完留在后面的循环）；网页包是一个自带一切的 index.html，在沙盒里放、不联网，12 秒还没放完就换成点火。装之前写清作者和许可，别人的画按它自己的许可用。')}>
         <span className="op-btns">
           <button className="btn sm" data-act="opening-import" onClick={() => void importFolder()}><Icon name="folder" size={12} />{tr('从文件夹导入')}</button>
           <button className="btn sm" data-act="opening-github" onClick={() => void installFromGithub()}><Icon name="link" size={12} />{tr('从 GitHub 安装')}</button>

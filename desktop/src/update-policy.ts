@@ -163,9 +163,9 @@ export interface ManualTarget {
 export function manualDownloadUrl(t: ManualTarget): string {
   const v = t.version;
   const file = (name: string) => releaseFileUrl(t.repo, v, name, t.feed);
-  if (t.platform === 'darwin') return file(`ClaudeWeb-${v}-mac-${t.arch === 'arm64' || t.arm64Translated ? 'arm64' : 'x64'}.dmg`);
-  if (t.platform === 'win32') return file(`ClaudeWeb-${v}-win-x64.exe`);
-  if (t.platform === 'linux' && t.arch === 'x64' && t.linux) return file(t.linux === 'deb' ? `ClaudeWeb-${v}-linux-amd64.deb` : `ClaudeWeb-${v}-linux-x86_64.AppImage`);
+  if (t.platform === 'darwin') return file(`WebAI-${v}-mac-${t.arch === 'arm64' || t.arm64Translated ? 'arm64' : 'x64'}.dmg`);
+  if (t.platform === 'win32') return file(`WebAI-${v}-win-x64.exe`);
+  if (t.platform === 'linux' && t.arch === 'x64' && t.linux) return file(t.linux === 'deb' ? `WebAI-${v}-linux-amd64.deb` : `WebAI-${v}-linux-x86_64.AppImage`);
   return t.feed ? file('') : releasePage(t.repo, v);
 }
 

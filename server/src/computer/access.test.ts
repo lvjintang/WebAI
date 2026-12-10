@@ -70,7 +70,7 @@ describe('操控电脑: the user is asked by this app (unless the conversation i
 
     const stranger = await access.ask('some-other-id', { apps: ['Notepad'], reason: 'r' });
     expect(stranger.granted).toBe(false);
-    expect((stranger as { message: string }).message).toContain('not open in Claude Web');
+    expect((stranger as { message: string }).message).toContain('not open in WebAI');
     expect((await access.ask('', { apps: ['Notepad'], reason: 'r' })).granted).toBe(false);
     expect(asked).toHaveLength(1); // nobody was shown anything for those
 
@@ -126,7 +126,7 @@ describe('操控电脑: the user is asked by this app (unless the conversation i
     const n = asked.length;
     const closed = await access.ask('closed', { apps: ['Notepad'], reason: 'r' });
     expect(closed.granted).toBe(false);
-    expect((closed as { message: string }).message).toContain('not open in Claude Web');
+    expect((closed as { message: string }).message).toContain('not open in WebAI');
     expect(asked).toHaveLength(n);
   });
 
@@ -235,7 +235,7 @@ describe('POST /api/computer/ask, and the MCP process asking through it', () => 
     await answerNext('deny');
     expect(await no).toMatchObject({ granted: false, message: expect.stringContaining('The user declined: no') });
     // a conversation this server does not have open
-    expect(await askHost({ CW_COMPUTER_ASK_URL: url, CW_COMPUTER_TOKEN: env.access.token, CW_SESSION_ID: 'closed-conv' }, ask)).toMatchObject({ granted: false, message: expect.stringContaining('not open in Claude Web') });
+    expect(await askHost({ CW_COMPUTER_ASK_URL: url, CW_COMPUTER_TOKEN: env.access.token, CW_SESSION_ID: 'closed-conv' }, ask)).toMatchObject({ granted: false, message: expect.stringContaining('not open in WebAI') });
     // a wrong secret, a file that is gone, nothing listening, no address: each a no
     expect(await askHost({ CW_COMPUTER_ASK_URL: url, CW_COMPUTER_TOKEN: 'wrong', CW_SESSION_ID: 's' }, ask)).toMatchObject({ granted: false, message: expect.stringContaining('HTTP 401') });
     expect(await askHost({ CW_COMPUTER_ASK_URL: url, CW_COMPUTER_TOKEN_FILE: path.join(dir, 'missing.token'), CW_SESSION_ID: 's' }, ask)).toMatchObject({ granted: false, message: expect.stringContaining('secret could not be read') });

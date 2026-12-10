@@ -77,7 +77,7 @@ export const egoKnown = (): EgoStatus | undefined => cached?.status;
 /** Forget what we know (tests; a setting change). */
 export function egoReset() { cached = null; guide = null; }
 
-const CONVENTION = (space: string) => tr('在 Claude Web 里的约定（优先于下面说明里的例子）：\n- 每次调用 ego_browser 都是一个新进程：Space 和标签页会留着，JS 变量不会。\n- Space 一律用 `await taskSpace(CW_SPACE)`（这个对话的是「{space}」），不要另起名字，也不要动用户自己的 Space 和标签页。\n- 截图存到 `CW_OUT` 目录（例如 `path.join(CW_OUT, "shot.png")`，需要 `import path from "node:path"`），这一轮存下的图片会一起交给你看。\n- 用 console.log 输出你要读的东西；一轮不要做太多事，先 snapshot 再操作。\n', { space });
+const CONVENTION = (space: string) => tr('在 WebAI 里的约定（优先于下面说明里的例子）：\n- 每次调用 ego_browser 都是一个新进程：Space 和标签页会留着，JS 变量不会。\n- Space 一律用 `await taskSpace(CW_SPACE)`（这个对话的是「{space}」），不要另起名字，也不要动用户自己的 Space 和标签页。\n- 截图存到 `CW_OUT` 目录（例如 `path.join(CW_OUT, "shot.png")`，需要 `import path from "node:path"`），这一轮存下的图片会一起交给你看。\n- 用 console.log 输出你要读的东西；一轮不要做太多事，先 snapshot 再操作。\n', { space });
 
 /** `ego-browser skill` with our convention in front; read once per version. */
 export async function egoGuide(sessionId: string): Promise<ToolResult> {

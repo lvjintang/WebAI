@@ -3,7 +3,7 @@
 // fallback for what has no tree (games, canvas). One agent-desktop command per tool call (≈0.1–2 s each).
 //
 // The same gate as the `computer` server: nothing touches an app before `request_access` named it and the user said
-// yes in Claude Web (askHost, the same /api/computer/ask card; full access grants unasked). A ref only works on an
+// yes in WebAI (askHost, the same /api/computer/ask card; full access grants unasked). A ref only works on an
 // app it was read from; coordinates / keys need some app granted; the clipboard needs its own yes.
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';

@@ -49,7 +49,7 @@ export function deleteSummary(list: SessionSummary[], nameOf: (kind: string) => 
 
 /**
  * Where a delete actually removes things, for the second confirm: an imported session from its
- * source, a Claude session from Claude Code, claude-web's own agent session from Claude Web — and a
+ * source, a Claude session from Claude Code, claude-web's own agent session from WebAI — and a
  * merged one (claude-web's session that continued a joined source's session, `mergedFrom`) ALSO
  * from that source when the source can delete (the server removes both).
  */
@@ -62,7 +62,7 @@ export function deleteTargets(list: SessionSummary[], nameOf: (kind: string) => 
     else if (isImportedSessionId(s.sessionId)) from.add(nameOf(kind));
     else if (kind === 'claude') from.add(nameOf('claude'));
     else {
-      from.add('Claude Web');
+      from.add('WebAI');
       if (s.mergedFrom && s.caps?.delete) also.add(nameOf(kind));
     }
   }

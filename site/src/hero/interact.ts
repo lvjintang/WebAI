@@ -126,7 +126,7 @@ export function installInteract(hero: Hero): void {
     a.addEventListener('click', () => {
       const os = document.documentElement.dataset.os === 'mac' ? 'macOS' : 'Windows';
       const w = hero.demo.world, now = hero.demo.now();
-      w.receipts = [{ key: `download-${now}`, name: `Claude Web · ${os}`, seat: 0, ms: 0, fee: 0, kind: 'ok', at: now }, ...w.receipts];
+      w.receipts = [{ key: `download-${now}`, name: `WebAI · ${os}`, seat: 0, ms: 0, fee: 0, kind: 'ok', at: now }, ...w.receipts];
       w.dings = [...w.dings, now];
     });
   }

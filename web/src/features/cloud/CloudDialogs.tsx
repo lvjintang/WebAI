@@ -227,7 +227,7 @@ function PublishDialog({ path }: { path: string }) {
   const EXP: [PublishExpiry, string][] = [['1d', tr('1 天')], ['7d', tr('7 天')], ['never', tr('永久')]];
   return (
     <Shell id="publish-dialog" label={tr('发布「{name}」', { name })}>
-      <div className="dialog-msg">{tr('发布的是现在这一刻的快照，打开链接不需要登录；网页在沙箱里运行，碰不到 Claude Web。改了文件要再发布一次。')}</div>
+      <div className="dialog-msg">{tr('发布的是现在这一刻的快照，打开链接不需要登录；网页在沙箱里运行，碰不到 WebAI。改了文件要再发布一次。')}</div>
       <div className="seg cloud-exp" role="radiogroup" aria-label={tr('有效期')}>
         {EXP.map(([v, l]) => <button key={v} role="radio" aria-checked={expiry === v} className={expiry === v ? 'active' : ''} data-exp={v} onClick={() => setExpiry(v)}>{l}</button>)}
       </div>

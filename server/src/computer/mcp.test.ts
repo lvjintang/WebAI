@@ -99,11 +99,11 @@ describe('the service for a platform', () => {
   });
 
   it('on Windows it has one, started only when a call needs it', async () => {
-    const svc = createService({ CW_COMPUTER_SELF_EXE: ' C:\\Program Files\\Claude Web\\Claude Web.exe ' }, 'win32');
+    const svc = createService({ CW_COMPUTER_SELF_EXE: ' C:\\Program Files\\WebAI\\WebAI.exe ' }, 'win32');
     // nothing here reaches the helper: no PowerShell is started by this test
     const r = await svc.call('screenshot');
     expect(r).toEqual({ content: [{ type: 'text', text: NO_GRANT_TEXT }], isError: true });
-    expect((await svc.call('request_access', { apps: ['Claude Web'], reason: '' })).isError).toBe(true); // refused for its arguments, before the helper
+    expect((await svc.call('request_access', { apps: ['WebAI'], reason: '' })).isError).toBe(true); // refused for its arguments, before the helper
     svc.close();
   });
 });

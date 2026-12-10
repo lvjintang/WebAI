@@ -17,7 +17,7 @@ import { useActivePack } from '@/themes/apply';
 import { useOpeningBackdropOn } from '@/features/opening/OpeningBackdrop';
 
 /**
- * The start page — an empty chat tile (redesign 2026-11 #pages 首页): Claude Web's own mark, 「今天想做点什么？」 and the
+ * The start page — an empty chat tile (redesign 2026-11 #pages 首页): WebAI's own mark, 「今天想做点什么？」 and the
  * composer with its row (it creates the conversation in THIS tile). Nothing else stacked: three starters only while
  * the project in the box has no conversation yet (they only fill the box), the 入门清单 only the first time (no
  * conversation on this computer yet), the login / runtime notice only when something is wrong. The recent

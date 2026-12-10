@@ -26,8 +26,8 @@ const alias = {
  * same storage there). iOS gets no manifest (main.ts): its start_url would be the address a home-screen app opens.
  */
 const SHELL_MANIFEST = {
-  name: 'Claude Web',
-  short_name: 'Claude Web',
+  name: 'WebAI',
+  short_name: 'WebAI',
   start_url: './',
   scope: './',
   display: 'standalone',

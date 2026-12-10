@@ -1,4 +1,4 @@
--- "Claude Web (源码).app": opens Claude Web from a checkout and builds it first only when a source changed since the
+-- "WebAI (源码).app": opens WebAI from a checkout and builds it first only when a source changed since the
 -- last build. launch.sh (install.sh copies it into Resources with the checkout's path) does the steps; this part talks
 -- to the user: a progress window while it builds (Stop leaves the build running and opens nothing), an alert when
 -- something is wrong. The words follow the language the app itself shows (launch.sh lang): Chinese or English.
@@ -26,14 +26,14 @@ on run
 		do shell script sh & "open"
 	on error msg number n
 		if n is -128 then return
-		display alert (my tx(zh, "Claude Web 打不开", "Claude Web can't open")) message msg as critical
+		display alert (my tx(zh, "WebAI 打不开", "WebAI can't open")) message msg as critical
 	end try
 end run
 
 on waitForBuild(zh, sh)
 	set progress total steps to -1
 	set progress completed steps to 0
-	set progress description to my tx(zh, "代码有改动，正在编译 Claude Web…", "The code changed — building Claude Web…")
+	set progress description to my tx(zh, "代码有改动，正在编译 WebAI…", "The code changed — building WebAI…")
 	set progress additional description to my tx(zh, "大约一分钟，编译好会自动打开", "About a minute; it opens when it's done")
 	set started to current date
 	repeat
@@ -49,7 +49,7 @@ on waitForBuild(zh, sh)
 	set logPath to do shell script sh & "log"
 	set openB to my tx(zh, "打开日志", "Open Log")
 	set msg to my tx(zh, "日志：", "Log: ") & logPath & return & return & (do shell script sh & "tail")
-	set b to button returned of (display alert (my tx(zh, "Claude Web 编译失败", "Claude Web didn't build")) message msg as critical buttons {openB, my tx(zh, "好", "OK")} default button 2)
+	set b to button returned of (display alert (my tx(zh, "WebAI 编译失败", "WebAI didn't build")) message msg as critical buttons {openB, my tx(zh, "好", "OK")} default button 2)
 	if b is openB then do shell script "open -a Console " & quoted form of logPath
 	return false
 end waitForBuild
@@ -57,7 +57,7 @@ end waitForBuild
 on askDeps(zh, sh)
 	set cmd to do shell script sh & "deps-command"
 	set copyB to my tx(zh, "拷贝命令", "Copy Command")
-	set msg to my tx(zh, "装好的包和 package-lock.json 对不上（拉了新代码后依赖变了，或者 Electron 没装完）。先在终端里运行下面这行，再打开 Claude Web：", "The installed packages don't match package-lock.json (new code changed the dependencies, or Electron isn't fully installed). Run this in Terminal first, then open Claude Web again:") & return & return & cmd
+	set msg to my tx(zh, "装好的包和 package-lock.json 对不上（拉了新代码后依赖变了，或者 Electron 没装完）。先在终端里运行下面这行，再打开 WebAI：", "The installed packages don't match package-lock.json (new code changed the dependencies, or Electron isn't fully installed). Run this in Terminal first, then open WebAI again:") & return & return & cmd
 	set b to button returned of (display alert (my tx(zh, "依赖要更新", "Dependencies need an update")) message msg buttons {my tx(zh, "照样打开", "Open Anyway"), copyB} default button 2)
 	if b is copyB then
 		set the clipboard to cmd

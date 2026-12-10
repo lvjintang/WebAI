@@ -13,7 +13,7 @@ const { locale, page, title } = Astro.props;
 const c = copy(locale);
 const base = import.meta.env.BASE_URL;
 const site = Astro.site!;
-const pageTitle = title ? `${title} · Claude Web` : c.meta.title;
+const pageTitle = title ? `${title} · WebAI` : c.meta.title;
 const canonical = new URL(href(base, locale, page), site).href;
 const enUrl = new URL(href(base, 'en', page), site).href;
 // a visitor whose browser reads Chinese lands on /zh/ — written inline so it runs before anything paints

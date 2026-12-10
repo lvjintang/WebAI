@@ -117,8 +117,8 @@ jobs:
         shell: bash
         run: |
           case "$RUNNER_OS" in
-            Windows) EXE="dist-desktop/win-unpacked/Claude Web.exe"; RUN=() ;;
-            macOS) EXE="$(find dist-desktop -path '*Claude Web.app/Contents/MacOS/Claude Web' -type f | head -1)"; RUN=() ;;
+            Windows) EXE="dist-desktop/win-unpacked/WebAI.exe"; RUN=() ;;
+            macOS) EXE="$(find dist-desktop -path '*WebAI.app/Contents/MacOS/WebAI' -type f | head -1)"; RUN=() ;;
             Linux) EXE="dist-desktop/linux-unpacked/claude-web"; RUN=(xvfb-run -a) ;;
           esac
           "${RUN[@]}" node scripts/smoke-packaged.mjs "$EXE" "dist-desktop/smoke-${{ strategy.job-index }}.png"
@@ -129,7 +129,7 @@ jobs:
       - name: everything in the app runs on macOS 12
         if: runner.os == 'macOS'
         run: |
-          APP="$(find dist-desktop -maxdepth 2 -name 'Claude Web.app' -type d | head -1)"
+          APP="$(find dist-desktop -maxdepth 2 -name 'WebAI.app' -type d | head -1)"
           node scripts/mac/check-min-os.mjs "$APP" --max 12.0 --go-max 1.26 \
             --allow 'claude-agent-sdk-darwin-[^/]+/claude$' --allow 'engines/darwin-[^/]+/cliproxyapi/cli-proxy-api$'
       # 0.5.18 and before were not signed at all ("code has no resources but signature indicates they must be present"):
@@ -138,7 +138,7 @@ jobs:
       - name: the app's signature is whole (macOS)
         if: runner.os == 'macOS'
         run: |
-          APP="$(find dist-desktop -maxdepth 2 -name 'Claude Web.app' -type d | head -1)"
+          APP="$(find dist-desktop -maxdepth 2 -name 'WebAI.app' -type d | head -1)"
           codesign --verify --deep --strict --verbose=2 "$APP"
           codesign -dr - "$APP" 2>&1 | tee req.txt
           if [ -n "$CW_MAC_SIGN_IDENTITY" ]; then
@@ -146,7 +146,7 @@ jobs:
           fi
           MNT="$(mktemp -d)"
           hdiutil attach -nobrowse -noautoopen -readonly -mountpoint "$MNT" "$(ls dist-desktop/*.dmg | head -1)"
-          codesign --verify --deep --strict --verbose=2 "$MNT/Claude Web.app"
+          codesign --verify --deep --strict --verbose=2 "$MNT/WebAI.app"
           hdiutil detach "$MNT"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -232,7 +232,7 @@ jobs:
           done
           have=$(gh api "repos/$REPO/releases/$id/assets?per_page=100" --jq '.[] | "\(.name) \(.size)"')
           echo "$have"
-          want="ClaudeWeb-$V-mac-arm64.dmg ClaudeWeb-$V-mac-x64.dmg ClaudeWeb-$V-win-x64.exe ClaudeWeb-$V-win-x64.exe.blockmap ClaudeWeb-$V-linux-x86_64.AppImage ClaudeWeb-$V-linux-amd64.deb latest.yml latest-mac.yml latest-linux.yml"
+          want="WebAI-$V-mac-arm64.dmg WebAI-$V-mac-x64.dmg WebAI-$V-win-x64.exe WebAI-$V-win-x64.exe.blockmap WebAI-$V-linux-x86_64.AppImage WebAI-$V-linux-amd64.deb latest.yml latest-mac.yml latest-linux.yml"
           missing=0
           for f in $want; do echo "$have" | grep -q "^$f " || { echo "::error::the draft has no $f"; missing=1; }; done
           for f in $(echo "$have" | cut -d' ' -f1); do case " $want " in *" $f "*) ;; *) echo "::warning::not one of the release's files: $f" ;; esac; done

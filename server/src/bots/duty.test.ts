@@ -6,7 +6,7 @@ const o = { nodeBin: '/usr/bin/node', serverEntry: '/app/server/dist/index.js', 
 const win = {
   ...o,
   platform: 'win32' as const,
-  nodeBin: 'C:\\Program Files\\Claude Web\\Claude Web.exe',
+  nodeBin: 'C:\\Program Files\\WebAI\\WebAI.exe',
   serverEntry: 'C:\\app\\index.js',
   dataDir: 'C:\\Users\\Jo Smith\\.claude-web',
   home: 'C:\\Users\\Jo Smith',
@@ -30,7 +30,7 @@ describe('dutyPlan', () => {
     expect(cmd.content).toContain('set "ELECTRON_RUN_AS_NODE=1"');
     // the server line is the last one and ends the batch, so rewriting the file under a running server is safe
     expect(cmd.content.trimEnd().split('\r\n').at(-1)).toBe(
-      '"C:\\Program Files\\Claude Web\\Claude Web.exe" "C:\\app\\index.js" >> "C:\\Users\\Jo Smith\\.claude-web\\duty.log" 2>&1 & exit /b',
+      '"C:\\Program Files\\WebAI\\WebAI.exe" "C:\\app\\index.js" >> "C:\\Users\\Jo Smith\\.claude-web\\duty.log" 2>&1 & exit /b',
     );
     expect(cmd.content).not.toContain('CLAUDE_WEB_TOKEN');
     expect(cmd.content).not.toContain('secret');

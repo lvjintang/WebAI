@@ -30,7 +30,7 @@ const token = randomBytes(12).toString('hex');
 // a stand-in app the downloader accepts (bundle id and version in Info.plist, an executable)
 function standInMacDmg() {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'cw-smoke-upd-'));
-  const app = path.join(dir, 'Claude Web.app');
+  const app = path.join(dir, 'WebAI.app');
   mkdirSync(path.join(app, 'Contents', 'MacOS'), { recursive: true });
   writeFileSync(path.join(app, 'Contents', 'Info.plist'), [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -38,21 +38,21 @@ function standInMacDmg() {
     '<plist version="1.0"><dict>',
     '<key>CFBundleIdentifier</key><string>com.claude-web.desktop</string>',
     '<key>CFBundleShortVersionString</key><string>99.0.0</string>',
-    '<key>CFBundleExecutable</key><string>Claude Web</string>',
+    '<key>CFBundleExecutable</key><string>WebAI</string>',
     '</dict></plist>',
     '',
   ].join('\n'));
-  const bin = path.join(app, 'Contents', 'MacOS', 'Claude Web');
+  const bin = path.join(app, 'Contents', 'MacOS', 'WebAI');
   writeFileSync(bin, '#!/bin/sh\nexit 0\n');
   chmodSync(bin, 0o755);
   const dmg = path.join(mkdtempSync(path.join(os.tmpdir(), 'cw-smoke-dmg-')), 'up.dmg');
-  execFileSync('/usr/bin/hdiutil', ['create', '-quiet', '-volname', 'Claude Web 99.0.0', '-srcfolder', dir, '-format', 'UDZO', dmg]);
+  execFileSync('/usr/bin/hdiutil', ['create', '-quiet', '-volname', 'WebAI 99.0.0', '-srcfolder', dir, '-format', 'UDZO', dmg]);
   return readFileSync(dmg);
 }
 const upPayload = process.platform === 'darwin' ? standInMacDmg() : Buffer.alloc(1 << 20, 7);
 const upSha = createHash('sha512').update(upPayload).digest('base64');
-const upFile = process.platform === 'darwin' ? `ClaudeWeb-99.0.0-mac-${process.arch}.dmg`
-  : process.platform === 'linux' ? 'ClaudeWeb-99.0.0-linux-x86_64.AppImage' : 'ClaudeWeb-99.0.0-win-x64.exe';
+const upFile = process.platform === 'darwin' ? `WebAI-99.0.0-mac-${process.arch}.dmg`
+  : process.platform === 'linux' ? 'WebAI-99.0.0-linux-x86_64.AppImage' : 'WebAI-99.0.0-win-x64.exe';
 const upYml = [
   'version: 99.0.0',
   'files:',
@@ -232,7 +232,7 @@ if (process.platform === 'win32') {
       : 'finds a new version by itself (offers the download)',
     mainLog().includes(want), `${steps || 'no [update] lines'} · feed: ${feedHits.join(', ')}`);
   if (process.platform === 'darwin') {
-    check('… the new app waits, copied out of the dmg, for the restart', existsSync(path.join(ud, 'update', 'new', 'Claude Web.app', 'Contents', 'Info.plist')));
+    check('… the new app waits, copied out of the dmg, for the restart', existsSync(path.join(ud, 'update', 'new', 'WebAI.app', 'Contents', 'Info.plist')));
     check('… and the dmg is detached again', !existsSync(path.join(ud, 'update', 'mnt')) && !execFileSync('/usr/bin/hdiutil', ['info'], { encoding: 'utf8' }).includes(path.join(ud, 'update', 'mnt')));
   }
   if (!selfUpdating) check('… and downloads nothing itself', !feedHits.some((u) => u.startsWith(`/${upFile}`)));

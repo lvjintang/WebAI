@@ -58,7 +58,7 @@ export function PhoneSplash() {
   useEffect(() => {
     if (phase !== 'play' || !host.current) return;
     const long = playsFull(when === 'daily' ? 'daily' : 'always', full, firstStartToday(DAY_KEY));
-    const o = phoneOpening(host.current, { portrait, full: long, reduced: reducedMotion(), label: tr('Claude Web 正在打开') });
+    const o = phoneOpening(host.current, { portrait, full: long, reduced: reducedMotion(), label: tr('WebAI 正在打开') });
     op.current = o;
     let live = true;
     void o.played.then(() => o.out()).then(() => live && setPhase('gone'));

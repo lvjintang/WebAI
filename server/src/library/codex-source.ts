@@ -158,7 +158,7 @@ export class CodexSource implements SessionSource {
         return new JsonRpcProcess(l.command, l.args, { env: l.env });
       },
       async (rpc) => {
-        const r = await rpc.request<any>('initialize', { clientInfo: { name: 'claude-web', title: 'Claude Web', version: '0.1.0' }, capabilities: null }, 30_000);
+        const r = await rpc.request<any>('initialize', { clientInfo: { name: 'claude-web', title: 'WebAI', version: '0.1.0' }, capabilities: null }, 30_000);
         onVersion?.(r?.userAgent ?? r?.version);
         rpc.notify('initialized', {});
       },

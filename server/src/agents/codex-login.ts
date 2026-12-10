@@ -47,7 +47,7 @@ export class CodexLogin {
   private async open(): Promise<Rpc> {
     const rpc = this.spawnRpc(this.launch());
     try {
-      await rpc.request('initialize', { clientInfo: { name: 'claude-web', title: 'Claude Web', version: '0.1.0' }, capabilities: null }, RPC_TIMEOUT_MS);
+      await rpc.request('initialize', { clientInfo: { name: 'claude-web', title: 'WebAI', version: '0.1.0' }, capabilities: null }, RPC_TIMEOUT_MS);
     } catch (e) { rpc.kill(); throw e; }
     rpc.notify('initialized', {});
     return rpc;

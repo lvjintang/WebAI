@@ -41,12 +41,12 @@ describe('url-guard', () => {
     }
     expect(urlRefusal('http://172.32.0.1/', o)).toBeNull(); // just outside 172.16/12
     for (const u of ['http://127.0.0.1:3090/api/file?path=C:/secret', 'http://localhost:3091/', 'http://[::1]:3090/', 'http://[::ffff:127.0.0.1]:3090/']) {
-      expect(urlRefusal(u, o), u).toContain('Claude Web 自己');
+      expect(urlRefusal(u, o), u).toContain('WebAI 自己');
     }
     // without the port list the loopback is the dev server
     expect(urlRefusal('http://127.0.0.1:3090/', { reach: 'server' })).toBeNull();
     // the default ports count: this server on :80 is still this server
-    expect(urlRefusal('http://localhost/', { reach: 'server', ownPorts: [80] })).toContain('Claude Web 自己');
+    expect(urlRefusal('http://localhost/', { reach: 'server', ownPorts: [80] })).toContain('WebAI 自己');
   });
 
   it('a name is judged again by what it resolves to', () => {
@@ -54,7 +54,7 @@ describe('url-guard', () => {
     expect(resolvedRefusal('http://intranet.example/', ['192.168.5.5'], o)).toContain('内网');
     expect(resolvedRefusal('http://rebind.example/', ['93.184.216.34', '10.0.0.1'], o)).toContain('内网'); // any address counts
     expect(resolvedRefusal('http://meta.example/', ['169.254.169.254'], o)).toContain('元数据');
-    expect(resolvedRefusal('http://myapp.test:3090/', ['127.0.0.1'], o)).toContain('Claude Web 自己');
+    expect(resolvedRefusal('http://myapp.test:3090/', ['127.0.0.1'], o)).toContain('WebAI 自己');
     expect(resolvedRefusal('http://myapp.test:5173/', ['127.0.0.1'], o)).toBeNull();
     expect(resolvedRefusal('https://example.com/', ['93.184.216.34', '2606:2800:220:1:248:1893:25c8:1946'], o)).toBeNull();
     expect(resolvedRefusal('https://example.com/', [], o)).toBeNull(); // unknown: the fetch decides

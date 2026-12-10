@@ -72,7 +72,7 @@ export function shellUrlOf(v: unknown): string {
 /** What `recent` says about a link that ended on a protocol error: the phone's page and this app speak different versions. */
 export function linkError(why: string): string | undefined {
   if (!why.startsWith('protocol:')) return undefined;
-  return tr('手机上的页面和电脑上的 Claude Web 版本不一致，请刷新手机上的页面或更新电脑上的 Claude Web（{why}）', { why });
+  return tr('手机上的页面和电脑上的 WebAI 版本不一致，请刷新手机上的页面或更新电脑上的 WebAI（{why}）', { why });
 }
 
 /**

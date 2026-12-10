@@ -41,7 +41,7 @@ export function wslEnv(base: Record<string, string | undefined>, env: Record<str
 }
 
 /**
- * The injected MCP servers are Windows programs (Claude Web's own exe as Node). From inside the distro they start
+ * The injected MCP servers are Windows programs (WebAI's own exe as Node). From inside the distro they start
  * through interop at their /mnt path; their arguments stay Windows paths (the Windows program reads them) and their
  * env crosses with WSLENV `/u` (Linux → Windows only). Interop off: none can start — drop them and say which.
  */

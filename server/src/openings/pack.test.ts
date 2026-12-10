@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { mainFile, packFiles, packIdFor, readPack, safeFile } from './pack.js';
 
-const BUILTIN = { name: 'Claude Web 娘', version: 3, author: 'Super NB', license: 'MIT', kind: 'video', intro: 'intro.mp4', loop: 'loop.mp4', poster: 'poster.webp', logoAt: 9.71, shortFrom: 6.6, maxSeconds: 12, sound: false, credits: '人设图：gpt-image-2.6' };
+const BUILTIN = { name: 'WebAI 娘', version: 3, author: 'Super NB', license: 'MIT', kind: 'video', intro: 'intro.mp4', loop: 'loop.mp4', poster: 'poster.webp', logoAt: 9.71, shortFrom: 6.6, maxSeconds: 12, sound: false, credits: '人设图：gpt-image-2.6' };
 
 describe('开场动画包 · opening.json', () => {
   it('the built-in pack reads as it is', () => {
     expect(readPack(BUILTIN, 'claude-web-chan', true)).toEqual({
-      id: 'claude-web-chan', builtin: true, kind: 'video', name: 'Claude Web 娘', author: 'Super NB', license: 'MIT', credits: '人设图：gpt-image-2.6',
+      id: 'claude-web-chan', builtin: true, kind: 'video', name: 'WebAI 娘', author: 'Super NB', license: 'MIT', credits: '人设图：gpt-image-2.6',
       intro: 'intro.mp4', loop: 'loop.mp4', poster: 'poster.webp', logoAt: 9.71, shortFrom: 6.6, maxSeconds: 12,
     });
   });

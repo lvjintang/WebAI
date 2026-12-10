@@ -13,7 +13,7 @@ import path from 'node:path';
 import { tr } from '../i18n/index.js';
 import { isSecretFile } from '../files/secret-name.js';
 
-const IDENTITY = ['-c', 'user.name=Claude Web', '-c', 'user.email=claude-web@localhost'];
+const IDENTITY = ['-c', 'user.name=WebAI', '-c', 'user.email=claude-web@localhost'];
 const MAX_DIFF = 400 * 1024;
 
 export function git(cwd: string, args: string[], o: { env?: NodeJS.ProcessEnv } = {}): Promise<string> {

@@ -12,7 +12,7 @@ type Probe = ({ ssh: 'ok'; serverUp: boolean; version?: string } | { ssh: 'auth'
 
 export function probeText(p: Probe): string {
   switch (p.ssh) {
-    case 'ok': return p.serverUp ? tr('能免密登录 · Claude Web 在运行（{v}）', { v: p.version ?? '?' }) : tr('能免密登录 · 那台机器上没在运行 Claude Web');
+    case 'ok': return p.serverUp ? tr('能免密登录 · WebAI 在运行（{v}）', { v: p.version ?? '?' }) : tr('能免密登录 · 那台机器上没在运行 WebAI');
     case 'auth': return tr('密钥被拒绝：先把这台电脑的公钥加到那台机器的 ~/.ssh/authorized_keys');
     case 'hostkey': return tr('主机密钥变了：确认没问题后在终端里 ssh 一次');
     case 'unreachable': return tr('连不上这台机器：{detail}', { detail: p.detail });
@@ -79,7 +79,7 @@ export function AddSshDialog({ onClose, onJoined }: { onClose: () => void; onJoi
         {more && (
           <>
             <label className="fld"><span>{tr('SSH 端口')}</span><input className="field" inputMode="numeric" value={sshPort} onChange={(e) => setSshPort(e.target.value)} onKeyDown={enter} placeholder="22" /></label>
-            <label className="fld"><span>{tr('对方的 Claude Web 端口')}</span><input className="field" inputMode="numeric" value={remotePort} onChange={(e) => setRemotePort(e.target.value)} onKeyDown={enter} /></label>
+            <label className="fld"><span>{tr('对方的 WebAI 端口')}</span><input className="field" inputMode="numeric" value={remotePort} onChange={(e) => setRemotePort(e.target.value)} onKeyDown={enter} /></label>
             <label className="fld"><span>{tr('对方的访问令牌（对方设了才要）')}</span><input className="field" type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} onKeyDown={enter} /></label>
           </>
         )}
@@ -93,7 +93,7 @@ export function AddSshDialog({ onClose, onJoined }: { onClose: () => void; onJoi
         {step3 && (
           <>
             <label className="fld"><span>{tr('启动命令')}</span><input className="field mono" value={startCommand} onChange={(e) => setStartCommand(e.target.value)} spellCheck={false} /></label>
-            <div className="sub">{tr('连接时先在那台机器上跑这条命令启动 Claude Web')}</div>
+            <div className="sub">{tr('连接时先在那台机器上跑这条命令启动 WebAI')}</div>
             <div className="sub dim">{tr('还没装的话，在那台机器上：git clone 本项目 → npm install → npm run build → npm start')}</div>
           </>
         )}

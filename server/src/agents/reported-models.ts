@@ -30,7 +30,7 @@ export async function askCodexModels(launch: { command: string; args: string[]; 
   const timer = setTimeout(() => rpc.kill(), timeoutMs);
   timer.unref?.();
   try {
-    await rpc.request('initialize', { clientInfo: { name: 'claude-web', title: 'Claude Web', version: '0.1.0' }, capabilities: null }, timeoutMs);
+    await rpc.request('initialize', { clientInfo: { name: 'claude-web', title: 'WebAI', version: '0.1.0' }, capabilities: null }, timeoutMs);
     rpc.notify('initialized', {});
     const all: unknown[] = [];
     let cursor: string | null = null;

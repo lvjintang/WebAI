@@ -145,7 +145,7 @@ export class CodexDriver extends EventEmitter implements AgentDriver {
       rpc.onRequest('execCommandApproval', (p) => this.onApproval('command', p));
       rpc.onRequest('applyPatchApproval', (p) => this.onApproval('file', p));
       rpc.onRequest('mcpServer/elicitation/request', (p) => this.onElicitation(p));
-      await rpc.request('initialize', { clientInfo: { name: 'claude-web', title: 'Claude Web', version: '0.1.0' }, capabilities: null }, 60_000);
+      await rpc.request('initialize', { clientInfo: { name: 'claude-web', title: 'WebAI', version: '0.1.0' }, capabilities: null }, 60_000);
       rpc.notify('initialized', {});
       const pol = this.policy();
       if (!(await this.transcripts.exists(this.sessionId))) await this.transcripts.create({ agent: this.kind, cwd: this.cwd, title: '', createdAt: Date.now(), sessionId: this.sessionId, model: this.model });

@@ -1,4 +1,4 @@
-// The Mac launcher for a run from a checkout (scripts/mac/source-app/launch.sh, inside "Claude Web (源码).app"): it
+// The Mac launcher for a run from a checkout (scripts/mac/source-app/launch.sh, inside "WebAI (源码).app"): it
 // opens the app at once when nothing `npm run build:all` is made from changed since its last build, builds first when
 // something did, never builds under an open app, and asks for `npm install` only when the installed packages are not
 // what package-lock.json says — a release's version bump changes that file too.

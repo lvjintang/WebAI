@@ -1,6 +1,6 @@
 // 开场和背景 (设置 › 外观; 界面改版方案 第 7 版 #opening): the settings and the rules, pure. The desktop shell reads the
 // same keys from meta.json before the server is up (desktop/src/opening-pack.ts `openingSettings`) — the defaults here
-// and there must agree: Claude Web 娘, every start, full length, with sound, the loop kept at 60% (the user's own
+// and there must agree: WebAI 娘, every start, full length, with sound, the loop kept at 60% (the user's own
 // choices, made the defaults 2026-11-20).
 import type { OpeningInfo } from '@shared';
 import { backdropOff } from '@/features/home/letter-flow';
@@ -98,7 +98,7 @@ export type OpeningCard =
   | { id: typeof CAFE_ID; kind: 'cafe' };
 
 /**
- * The cards (界面改版方案 第 7 版 #opening, 六种开场): the built-in video packs (Claude Web 娘), 点火, 星图, 字符雨,
+ * The cards (界面改版方案 第 7 版 #opening, 六种开场): the built-in video packs (WebAI 娘), 点火, 星图, 字符雨,
  * 网吧开门, then the user's packs; 自己的视频 is the last card, drawn by the picker itself.
  */
 export function openingCards(packs: OpeningInfo[]): OpeningCard[] {

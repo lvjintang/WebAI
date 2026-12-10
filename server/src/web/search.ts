@@ -183,7 +183,7 @@ export function autoOrder(keys: { brave?: string } = {}, o: { browser?: boolean 
   return [...(keys.brave ? (['brave'] as const) : []), ...(o.browser ? (['duckduckgo', 'bing', 'yahoo', 'baidu'] as const) : (['bing', 'duckduckgo'] as const))];
 }
 
-export const NEEDS_BROWSER = tr('要用桌面版 Claude Web 的内置浏览器来搜（现在没有桌面窗口连着）');
+export const NEEDS_BROWSER = tr('要用桌面版 WebAI 的内置浏览器来搜（现在没有桌面窗口连着）');
 /** The window was there when the search began and stopped answering part-way. */
 const BROWSER_GONE = tr('要用内置浏览器来搜，而它这次没有应答');
 const challenged = (url: string) => tr('要求验证，或者没有给出结果页。可以用 browser_open 打开 {url} ，请用户在内置浏览器里完成验证后再搜', { url });

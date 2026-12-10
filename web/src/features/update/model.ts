@@ -77,10 +77,10 @@ export function promptCopy(p: Prompt, o: { platform: string; mode?: UpdateState[
   if (o.platform === 'darwin') {
     return {
       title,
-      lead: o.mode === 'auto' ? tr('自动下载没有成功：点下面的按钮手动下载新版。') : o.why ?? tr('这份 Claude Web 不能自己更新：点下面的按钮下载新版。'),
+      lead: o.mode === 'auto' ? tr('自动下载没有成功：点下面的按钮手动下载新版。') : o.why ?? tr('这份 WebAI 不能自己更新：点下面的按钮下载新版。'),
       primary: tr('下载新版本'),
       later: p.required ? undefined : tr('稍后：明天或下次打开软件时再提醒。'),
-      after: tr('下载好以后：退出本软件，打开下载的 dmg，把 Claude Web 拖进「应用程序」，选「替换」。对话和设置都会保留。'),
+      after: tr('下载好以后：退出本软件，打开下载的 dmg，把 WebAI 拖进「应用程序」，选「替换」。对话和设置都会保留。'),
     };
   }
   if (o.portable) {

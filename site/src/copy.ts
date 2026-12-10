@@ -23,9 +23,9 @@ export function copy(locale: Locale) {
   ];
   return {
     meta: {
-      title: tr('Claude Web：Claude Code，有了界面'),
+      title: tr('WebAI：Claude Code，有了界面'),
       description: tr('Claude Code 的桌面版和网页版：对话、审阅、分屏、手机远程。底下跑的是官方 Claude Code，也能带 Codex、Gemini CLI 这些。免费开源。'),
-      sceneAlt: tr('Claude Web 的网吧：每个子代理是一位坐在电脑前的客人'),
+      sceneAlt: tr('WebAI 的网吧：每个子代理是一位坐在电脑前的客人'),
     },
     nav: {
       skip: tr('跳到正文'),
@@ -63,7 +63,7 @@ export function copy(locale: Locale) {
       trial: tr('试跑'),
       apply: tr('换上新主题'),
       describeNew: tr('描述一个新的'),
-      describeNote: tr('这是 Claude Web 自己生成的；你也可以描述一个'),
+      describeNote: tr('这是 WebAI 自己生成的；你也可以描述一个'),
       compare: tr('对比'),
       play: tr('播放'),
       pause: tr('暂停'),
@@ -116,10 +116,10 @@ export function copy(locale: Locale) {
     },
     footer: {
       notice: tr('社区项目，与 Anthropic 无关。“Claude” 和 “Claude Code” 是 Anthropic 的商标。'),
-      license: tr('© Claude Web 贡献者 · MIT 许可'),
+      license: tr('© WebAI 贡献者 · MIT 许可'),
     },
     download: {
-      title: tr('下载 Claude Web'),
+      title: tr('下载 WebAI'),
       version: (version: string, date: string) => tr('版本 {version} · {date}', { version, date }),
       allReleases: tr('所有版本'),
       installer: tr('安装版'),

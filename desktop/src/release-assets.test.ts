@@ -86,9 +86,9 @@ describe('what a release carries', () => {
 describe('latest-mac.yml from both mac jobs (finish-draft.mjs)', () => {
   const job = (arch: string, zip = true) => [
     `version: ${v}`, 'files:',
-    ...(zip ? [`  - url: ClaudeWeb-${v}-mac-${arch}.zip`, `    sha512: z${arch}`, `    size: 1`] : []),
-    `  - url: ClaudeWeb-${v}-mac-${arch}.dmg`, `    sha512: d${arch}`, `    size: 2`,
-    `path: ClaudeWeb-${v}-mac-${arch}.zip`, `sha512: z${arch}`, '',
+    ...(zip ? [`  - url: WebAI-${v}-mac-${arch}.zip`, `    sha512: z${arch}`, `    size: 1`] : []),
+    `  - url: WebAI-${v}-mac-${arch}.dmg`, `    sha512: d${arch}`, `    size: 2`,
+    `path: WebAI-${v}-mac-${arch}.zip`, `sha512: z${arch}`, '',
   ].join('\n');
 
   it('lists both dmgs (what 0.5.19 on replace themselves from) and both zips while a release still has them', () => {
@@ -96,16 +96,16 @@ describe('latest-mac.yml from both mac jobs (finish-draft.mjs)', () => {
     expect(YAML.parse(yml)).toEqual({
       version: v,
       files: [
-        { url: `ClaudeWeb-${v}-mac-x64.dmg`, sha512: 'dx64', size: 2 },
-        { url: `ClaudeWeb-${v}-mac-arm64.dmg`, sha512: 'darm64', size: 2 },
-        { url: `ClaudeWeb-${v}-mac-x64.zip`, sha512: 'zx64', size: 1 },
-        { url: `ClaudeWeb-${v}-mac-arm64.zip`, sha512: 'zarm64', size: 1 },
+        { url: `WebAI-${v}-mac-x64.dmg`, sha512: 'dx64', size: 2 },
+        { url: `WebAI-${v}-mac-arm64.dmg`, sha512: 'darm64', size: 2 },
+        { url: `WebAI-${v}-mac-x64.zip`, sha512: 'zx64', size: 1 },
+        { url: `WebAI-${v}-mac-arm64.zip`, sha512: 'zarm64', size: 1 },
       ],
-      path: `ClaudeWeb-${v}-mac-x64.dmg`,
+      path: `WebAI-${v}-mac-x64.dmg`,
       sha512: 'dx64',
       releaseDate: '2026-12-04T00:00:00.000Z',
     });
-    expect(YAML.parse(finish.mergedMacYml([job('arm64', false), job('x64', false)], v)).files.map((f: { url: string }) => f.url)).toEqual([`ClaudeWeb-${v}-mac-x64.dmg`, `ClaudeWeb-${v}-mac-arm64.dmg`]);
+    expect(YAML.parse(finish.mergedMacYml([job('arm64', false), job('x64', false)], v)).files.map((f: { url: string }) => f.url)).toEqual([`WebAI-${v}-mac-x64.dmg`, `WebAI-${v}-mac-arm64.dmg`]);
   });
 
   it('fails without both architectures (a Mac whose one is missing could only download by hand)', () => {
@@ -134,7 +134,7 @@ describe('what the Mac app is signed with (scripts/mac/sign.cjs)', () => {
   const fat = file('universal', [0xca, 0xfe, 0xba, 0xbe, 0, 0, 0, 2]);
   const png = file('icon.png', [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a]);
   const pak = file('locale.pak', [5, 0, 0, 0, 1, 0]);
-  const bundle = path.join(dir, 'Claude Web Helper.app');
+  const bundle = path.join(dir, 'WebAI Helper.app');
   fs.mkdirSync(bundle);
 
   it('signs code one by one and leaves resources to the bundle seal', () => {

@@ -258,7 +258,7 @@ describe('SessionRunner', () => {
     await tick();
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
-      queries[0].fail(new Error('Claude Code executable at D:\\Claude Web\\cli-node.js exists but failed to launch.'));
+      queries[0].fail(new Error('Claude Code executable at D:\\WebAI\\cli-node.js exists but failed to launch.'));
       await tick();
     } finally {
       logged.mockRestore();
@@ -712,7 +712,7 @@ describe('SessionRunner Stop (interrupt)', () => {
     await normal.close();
   });
 
-  it('the ```nodegraph hint only where a person reads the replies in Claude Web (review D-minor)', async () => {
+  it('the ```nodegraph hint only where a person reads the replies in WebAI (review D-minor)', async () => {
     const hintOf = async (p: Record<string, unknown>) => {
       queries.length = 0;
       const r = new SessionRunner({ cwd: '/x', ...p } as any);

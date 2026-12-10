@@ -69,7 +69,7 @@ async function launch() {
     const png = path.join(tmp, `${lang}.png`);
     const webp = path.join(SITE, 'public/poster', `${lang}.webp`);
     ffmpeg(['-i', png, '-c:v', 'libwebp', '-lossless', '1', '-compression_level', '6', webp]);
-    ffmpeg(['-i', png, '-vf', `scale=1200:630:force_original_aspect_ratio=increase:flags=neighbor,crop=1200:630,drawbox=x=0:y=ih-150:w=iw:h=150:color=black@0.6:t=fill,drawtext=fontfile='${ffEscape(font)}':text='Claude Web':fontsize=96:fontcolor=0xff6ad0:x=56:y=h-128`, '-frames:v', '1', path.join(SITE, 'public/og', `${lang}.png`)]);
+    ffmpeg(['-i', png, '-vf', `scale=1200:630:force_original_aspect_ratio=increase:flags=neighbor,crop=1200:630,drawbox=x=0:y=ih-150:w=iw:h=150:color=black@0.6:t=fill,drawtext=fontfile='${ffEscape(font)}':text='WebAI':fontsize=96:fontcolor=0xff6ad0:x=56:y=h-128`, '-frames:v', '1', path.join(SITE, 'public/og', `${lang}.png`)]);
     console.log(`poster/${lang}.webp ${(fs.statSync(webp).size / 1024).toFixed(0)} KB, og/${lang}.png`);
   }
   fs.rmSync(tmp, { recursive: true, force: true });

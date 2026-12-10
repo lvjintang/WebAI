@@ -8,7 +8,7 @@
  *  - before the first grant nothing is captured and nothing is sent;
  *  - input (clicks, drags, scrolling, typing, keys) needs the app in front to be granted — and, for anything aimed at
  *    a point, the window under that point too: a click lands on what is under the pointer, not on what is in front;
- *  - Claude Web itself is never a target, whatever was granted: the agent must not be able to press its own approval
+ *  - WebAI itself is never a target, whatever was granted: the agent must not be able to press its own approval
  *    buttons.
  *
  * Pure: the caller hands in what the Windows helper saw.
@@ -31,26 +31,28 @@ export interface SelfId {
 }
 
 /** The web version runs in the user's browser: its tab carries this title, and so does the desktop window. */
-export const SELF_TITLE = 'Claude Web';
+export const SELF_TITLE = 'WebAI';
 const SELF_KEY = normalizeApp(SELF_TITLE);
 
-/** A name that asks for Claude Web itself ("Claude Web", "claude-web", "Claude Web.exe"). */
+/** A name that asks for WebAI itself ("WebAI", "claude-web", "WebAI.exe"). */
 export function namesSelf(name: string): boolean {
-  return normalizeApp(name).includes(SELF_KEY);
+  const key = normalizeApp(name);
+  return key.includes(SELF_KEY) || key.includes('claudeweb');
 }
 
-/** Is this window Claude Web — the desktop app's own executable, or any window titled like it? */
+/** Is this window WebAI — the desktop app's own executable, or any window titled like it? */
 export function isSelf(app: Pick<WindowApp, 'exe' | 'title'> | null | undefined, self: SelfId): boolean {
   if (!app) return false;
   if (sameExe(app.exe, self.exe)) return true;
-  return String(app.title ?? '').toLowerCase().includes(SELF_TITLE.toLowerCase());
+  const title = String(app.title ?? '').toLowerCase();
+  return title.includes(SELF_TITLE.toLowerCase()) || title.includes('claude web');
 }
 
 export class Grants {
   private readonly list = new Map<string, Grant>();
   readonly flags: GrantFlags = { clipboardRead: false, clipboardWrite: false, systemKeyCombos: false };
 
-  /** Add an approved name. False: it names Claude Web, or nothing at all. */
+  /** Add an approved name. False: it names WebAI, or nothing at all. */
   add(name: string): boolean {
     const key = normalizeApp(name);
     if (!key || namesSelf(name)) return false;
@@ -159,7 +161,7 @@ export function gate(need: Need, grants: Grants, seen: Seen | null, self: SelfId
     return refuse('no-foreground', 'No window is in front right now (the screen may be locked, or a window is just opening), so nothing was sent. Take a screenshot, or bring a granted application forward with open_application.');
   }
   if (isSelf(fg, self)) {
-    return refuse('self', 'Claude Web itself is in front, and this server never sends input to it — the user answers its prompts themselves. Nothing was sent. Bring a granted application forward with open_application.');
+    return refuse('self', 'WebAI itself is in front, and this server never sends input to it — the user answers its prompts themselves. Nothing was sent. Bring a granted application forward with open_application.');
   }
   if (!grants.covering(fg)) {
     return refuse('not-granted', `${describeApp(fg)} is in front and is not a granted application, so nothing was sent. Call request_access for it, or bring a granted application forward with open_application.${grantedList(grants)}`);
@@ -167,7 +169,7 @@ export function gate(need: Need, grants: Grants, seen: Seen | null, self: SelfId
   for (const u of seen?.under ?? []) {
     if (!u.app) return refuse('not-granted', `There is no window at ${u.at}, so nothing was sent. Take a screenshot and aim at a granted application.`);
     if (isSelf(u.app, self)) {
-      return refuse('self', `${u.at} is on Claude Web's own window, and this server never sends input to it. Nothing was sent.`);
+      return refuse('self', `${u.at} is on WebAI's own window, and this server never sends input to it. Nothing was sent.`);
     }
     if (!grants.covering(u.app)) {
       return refuse('not-granted', `${u.at} is over ${describeApp(u.app)}, which is not a granted application, so nothing was sent. Call request_access for it, or aim at a granted application.${grantedList(grants)}`);

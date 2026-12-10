@@ -49,9 +49,9 @@ const background = (scale) => `<svg xmlns="http://www.w3.org/2000/svg" width="${
 <rect width="${W}" height="${H}" fill="#F7F6F3"/>
 <path d="M248 180 H362" stroke="#C9C4BA" stroke-width="3" stroke-linecap="round"/><path d="M350 168 L366 180 L350 192" fill="none" stroke="#C9C4BA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M60 286 H560" stroke="#E4E1DA" stroke-width="1"/>
-${line(318, '第一次打开时，如果 macOS 说无法验证 Claude Web：', 14, '#2B2A27', ZH, 500)}
+${line(318, '第一次打开时，如果 macOS 说无法验证 WebAI：', 14, '#2B2A27', ZH, 500)}
 ${line(342, '打开「系统设置 → 隐私与安全性」，在下面点「仍要打开」', 14, '#2B2A27', ZH, 500)}
-${line(372, 'If macOS says it cannot verify Claude Web the first time you open it:', 11.5, '#6B6860', EN)}
+${line(372, 'If macOS says it cannot verify WebAI the first time you open it:', 11.5, '#6B6860', EN)}
 ${line(390, 'System Settings → Privacy & Security, then Open Anyway', 11.5, '#6B6860', EN)}
 </svg>`;
 const tmp = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || '/tmp'), 'cw-dmg-'));

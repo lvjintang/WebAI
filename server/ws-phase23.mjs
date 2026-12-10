@@ -226,7 +226,7 @@ async function main() {
   // an engine whose page cannot be fetched by a program needs the built-in browser, and says so
   await a.req({ kind: 'settings.set', key: 'web.search.engine', value: 'baidu' });
   const s2e = await mcp.call('web_search', { query: 'node' });
-  check('no window: an engine that is only read in the browser says it needs the desktop app', s2e.isError === true && textOf(s2e).includes('百度：要用桌面版 Claude Web 的内置浏览器来搜') && !textOf(s2e).includes('Tavily'), textOf(s2e).slice(0, 200));
+  check('no window: an engine that is only read in the browser says it needs the desktop app', s2e.isError === true && textOf(s2e).includes('百度：要用桌面版 WebAI 的内置浏览器来搜') && !textOf(s2e).includes('Tavily'), textOf(s2e).slice(0, 200));
   await a.req({ kind: 'settings.set', key: 'web.search.engine', value: 'auto' });
   check('… and no result page was asked of any window so far', pageHits.length === 0, pageHits.join(' | '));
   const s3 = await mcp.call('web_search', {});
@@ -244,13 +244,13 @@ async function main() {
   const f1 = await mcp.call('browser_find', { query: 'read more' });
   check('browser_find finds the link', !f1.isError && textOf(f1).includes('[1] link "Read more"'), textOf(f1).slice(0, 200));
   const c1 = await mcp.call('browser_click', { ref: '1' });
-  check('browser_click says it needs the desktop app', c1.isError === true && textOf(c1).includes('这个操作需要桌面版 Claude Web 的内置浏览器（现在没有桌面窗口连着）。'), textOf(c1));
+  check('browser_click says it needs the desktop app', c1.isError === true && textOf(c1).includes('这个操作需要桌面版 WebAI 的内置浏览器（现在没有桌面窗口连着）。'), textOf(c1));
   const shot0 = await mcp.call('browser_screenshot');
   check('… and so does browser_screenshot', shot0.isError === true && textOf(shot0).includes('需要桌面版'), textOf(shot0));
   const cu0 = await mcp.call('browser_computer', { action: 'left_click', coordinate: [10, 10] });
   check('… and browser_computer', cu0.isError === true && textOf(cu0).includes('需要桌面版') && textOf(cu0).includes('browser_computer'), textOf(cu0));
   const self = await mcp.call('browser_open', { url: `http://127.0.0.1:${port}/api/health` });
-  check('the server does not open itself', self.isError === true && textOf(self).includes('Claude Web 自己'), textOf(self));
+  check('the server does not open itself', self.isError === true && textOf(self).includes('WebAI 自己'), textOf(self));
   const lan = await mcp.call('browser_open', { url: `${siteUrl}/to-lan` });
   check('… nor follow a redirect into the LAN', lan.isError === true && textOf(lan).includes('内网') && textOf(lan).includes('192.168.77.1'), textOf(lan));
   const file = await mcp.call('browser_open', { url: 'file:///etc/passwd' });

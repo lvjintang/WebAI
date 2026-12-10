@@ -27,7 +27,7 @@ function pick(r: GhRelease, re: RegExp): Asset | null {
 }
 
 /**
- * electron-builder.yml's artifact names: ClaudeWeb-<v>-win-x64.exe, -mac-<arch>.dmg, -linux-x86_64.AppImage,
+ * electron-builder.yml's artifact names: WebAI-<v>-win-x64.exe, -mac-<arch>.dmg, -linux-x86_64.AppImage,
  * -linux-amd64.deb (no portable exe since 0.5.19).
  */
 export function releaseInfo(r: GhRelease): ReleaseInfo {

@@ -49,6 +49,10 @@ function fixPosixPath() {
 }
 fixPosixPath();
 
+// Keep existing settings, browser sessions and logs across the WebAI rename.
+app.setPath('userData', path.join(app.getPath('appData'), 'claude-web'));
+app.setName('WebAI');
+
 // ---------- launch flags (read before `ready`): software rendering fallback ----------
 const flagsFile = () => path.join(app.getPath('userData'), 'flags.json');
 function readFlags(): { softwareRender?: boolean; gpuCrashes?: number; autoUpdate?: boolean; zoom?: number; /** 开场: the day the chosen opening last played (每天第一次) */ openingDay?: string } {
@@ -62,7 +66,7 @@ if (readFlags().softwareRender || process.argv.includes('--software-render')) {
   app.commandLine.appendSwitch('disable-gpu');
 }
 
-const APP_NAME = 'Claude Web';
+const APP_NAME = 'WebAI';
 const wins = new Map<string, BrowserWindow>(); // winId -> window ("main" is the first one)
 let tray: Tray | null = null;
 let pendingCount = 0;
@@ -222,7 +226,7 @@ let openingPrefs: { sound?: boolean } = {};
 
 /**
  * 设置 › 外观 › 开场和背景, read from meta.json (the server is not up yet): the chosen opening on every start or the
- * day's first (default: Claude Web 娘, each day's first start), else the classic one; a pack that is gone → 点火.
+ * day's first (default: WebAI 娘, each day's first start), else the classic one; a pack that is gone → 点火.
  */
 function decideOpening(hidden: boolean): Opening {
   const settings = readMetaSettings();
@@ -762,8 +766,8 @@ function macDownload(version: string, file: ReleaseFile): Promise<boolean> {
   return job.done;
 }
 const macWhy = (b: MacBlocker | null): string | undefined =>
-  b === 'translocated' || b === 'not-bundle' ? tr('这份 Claude Web 是直接从 dmg 或「下载」文件夹里打开的，不能自己更新。把它拖进「应用程序」、从那里打开，以后就会自动更新。')
-  : b === 'read-only' ? tr('这份 Claude Web 所在的文件夹（{dir}）没有写入权限，不能自己更新。', { dir: path.dirname(macApp ?? '') })
+  b === 'translocated' || b === 'not-bundle' ? tr('这份 WebAI 是直接从 dmg 或「下载」文件夹里打开的，不能自己更新。把它拖进「应用程序」、从那里打开，以后就会自动更新。')
+  : b === 'read-only' ? tr('这份 WebAI 所在的文件夹（{dir}）没有写入权限，不能自己更新。', { dir: path.dirname(macApp ?? '') })
   : undefined;
 
 function setupUpdater() {
@@ -809,7 +813,7 @@ function setupUpdater() {
     if (!payload) {
       // this version only: a later one tries to install itself again
       const why = macFailed?.version === i.version
-        ? tr('上次自动安装 v{version} 没有成功（{error}）。如果 macOS 提示阻止了修改 App，到「系统设置 → 隐私与安全性 → App 管理」里允许 Claude Web；这一版请手动下载。', { version: i.version, error: macFailed.error })
+        ? tr('上次自动安装 v{version} 没有成功（{error}）。如果 macOS 提示阻止了修改 App，到「系统设置 → 隐私与安全性 → App 管理」里允许 WebAI；这一版请手动下载。', { version: i.version, error: macFailed.error })
         : tr('这一版没有给这台 Mac 的更新包，请手动下载。');
       mainLog(`[update] ${i.version}: ${macFailed?.version === i.version ? 'the last install failed' : 'nothing for this Mac in latest-mac.yml'}; offering the download`);
       setUpdate({ ...found, mode: 'manual', why });

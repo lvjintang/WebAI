@@ -8,7 +8,7 @@ import { tr } from '../i18n/index.js';
 import { isBotSession } from '../bots/hidden.js';
 import { isDispatchCommand, parseImDispatch } from '../dispatch/core.js';
 
-const HELP = tr("Claude Web 命令：\n/new [目录] — 新会话（默认第一个工作区）\n/sessions — 最近会话\n/use <序号|id前缀> — 切换到某个会话\n/status — 当前会话状态\n/stop — 中断当前回合\n/allow · /deny — 处理最近的权限请求\n/mode <default|acceptEdits|bypassPermissions> — 权限模式\n/model <名字> — 切换模型\n/verbose on|off — 是否推送工具调用过程\n/help — 这份说明\n其它文字 = 直接发给当前会话");
+const HELP = tr("WebAI 命令：\n/new [目录] — 新会话（默认第一个工作区）\n/sessions — 最近会话\n/use <序号|id前缀> — 切换到某个会话\n/status — 当前会话状态\n/stop — 中断当前回合\n/allow · /deny — 处理最近的权限请求\n/mode <default|acceptEdits|bypassPermissions> — 权限模式\n/model <名字> — 切换模型\n/verbose on|off — 是否推送工具调用过程\n/help — 这份说明\n其它文字 = 直接发给当前会话");
 
 /** ` · 供应商 X` in replies that name the session (people check which channel the bot uses); nothing on the account */
 const channel = (i: { providerId?: string; providerName?: string }) => (i.providerName && i.providerId && i.providerId !== 'claude' ? tr(' · 供应商 {providerName}', { providerName: i.providerName }) : '');
@@ -79,7 +79,7 @@ export class ImRouter {
         return;
       }
       const key = `${gw}:${m.userId}`;
-      if (Date.now() - (this.lastDenied.get(key) ?? 0) > 60 * 60_000) { this.lastDenied.set(key, Date.now()); await reply(tr("未授权。请在电脑上 Claude Web → 设置 → 手机与远程 生成配对码，然后发送：/pair 123456\n（你的 id：{userId}）", { userId: m.userId })); }
+      if (Date.now() - (this.lastDenied.get(key) ?? 0) > 60 * 60_000) { this.lastDenied.set(key, Date.now()); await reply(tr("未授权。请在电脑上 WebAI → 设置 → 手机与远程 生成配对码，然后发送：/pair 123456\n（你的 id：{userId}）", { userId: m.userId })); }
       return;
     }
     if (m.callback) return this.onCallback(gw, m, reply);

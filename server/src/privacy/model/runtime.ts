@@ -155,7 +155,7 @@ export class OrtRuntime {
     } catch {
       // still locked: delete what can be deleted; an install needs the name free
       await fs.promises.rm(dir, { recursive: true, force: true }).catch(() => {});
-      if (fs.existsSync(dir)) throw new Error(tr('运行库正在使用，删不掉；重启 Claude Web 后再试'));
+      if (fs.existsSync(dir)) throw new Error(tr('运行库正在使用，删不掉；重启 WebAI 后再试'));
       return;
     }
     await fs.promises.rm(old, { recursive: true, force: true }).catch(() => {});

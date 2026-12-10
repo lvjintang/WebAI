@@ -14,7 +14,7 @@ const other = otherLocale(locale);
 const switchHref = href(base, other, page) + (other === 'en' ? '?lang=en' : '');
 ---
 <header class="site-header">
-  <a class="brand" href={href(base, locale, 'home')}><img src={`${base}icon.svg`} alt="" width="22" height="22" />Claude Web</a>
+  <a class="brand" href={href(base, locale, 'home')}><img src={`${base}icon.svg`} alt="" width="22" height="22" />WebAI</a>
   <nav aria-label={c.nav.label}>
     <a class="nav-wide" href={href(base, locale, 'home', '#features')}>{c.nav.features}</a>
     <a class="nav-wide" href={href(base, locale, 'home', '#themes')}>{c.nav.themes}</a>

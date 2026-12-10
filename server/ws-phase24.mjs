@@ -13,7 +13,7 @@
 //     refused with the words, the caller going away withdraws the card, the conversation closing answers it;
 //   · the endpoint does not exist on the remote-access listener;
 //   · (Windows) the MCP server handshakes and lists its 29 tools; request_access raises the card with the applications
-//     and the reason, and grants only after the yes; a no grants nothing; Claude Web itself is refused without a card;
+//     and the reason, and grants only after the yes; a no grants nothing; WebAI itself is refused without a card;
 //     with a grant that nothing in front matches, a screenshot comes back and input is refused (the wheel is asked
 //     to turn by no notches, so a broken gate would do nothing either).
 //   node server/ws-phase24.mjs   (starts its own server; scripts/e2e.mjs' port/token are ignored)
@@ -230,8 +230,8 @@ async function main() {
     check('a no grants nothing', r4.isError === true && jsonOf(r4)?.granted?.length === 0 && jsonOf(r4)?.allGranted?.length === 0 && jsonOf(await mcp.call('list_granted_applications'))?.granted?.length === 0, textOf(r4).slice(0, 240));
 
     const n5 = a.cards().length;
-    const self = await mcp.call('request_access', { apps: ['Claude Web'], reason: 'phase 24: itself' });
-    check('Claude Web itself is refused without the user being asked', self.isError === true && /never be controlled/.test(textOf(self)) && a.cards().length === n5, textOf(self).slice(0, 200));
+    const self = await mcp.call('request_access', { apps: ['WebAI'], reason: 'phase 24: itself' });
+    check('WebAI itself is refused without the user being asked', self.isError === true && /never be controlled/.test(textOf(self)) && a.cards().length === n5, textOf(self).slice(0, 200));
 
     const granting = mcp.begin('request_access', { apps: [APP], reason: 'phase 24: now a yes' });
     const card6 = await until(() => a.cards()[n5], 60_000);

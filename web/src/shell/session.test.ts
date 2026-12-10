@@ -15,7 +15,7 @@ const ID = 'a1b2c3d4e5f6';
 const DEVICE: DeviceRec = { id: ID, pcName: 'my-pc', token: 'tok', pairedAt: 1 };
 const INDEX = '<script type="module" src="./assets/index-A1.js"></script><link rel="stylesheet" href="./assets/index-C3.css">';
 /** A paired PC's room silent (F8: a revoked phone is told it has to pair again). */
-const PC_SILENT = '电脑没有回应：电脑可能关机、睡眠，或 Claude Web 没在运行。如果在电脑上吊销了这台手机，需要重新扫码配对。';
+const PC_SILENT = '电脑没有回应：电脑可能关机、睡眠，或 WebAI 没在运行。如果在电脑上吊销了这台手机，需要重新扫码配对。';
 /** The cache the shell uses for this version and index.html. */
 const cacheOf = async (version: string, index = INDEX) => cacheName(ID, await appVersion(version, enc.encode(index)));
 

@@ -474,7 +474,7 @@ describe('AnywhereService', () => {
   });
 
   it('a link that ends on a protocol error is recorded as a version mismatch', () => {
-    expect(linkError('protocol: unknown kind 9')).toMatch(/^手机上的页面和电脑上的 Claude Web 版本不一致.*（protocol: unknown kind 9）$/);
+    expect(linkError('protocol: unknown kind 9')).toMatch(/^手机上的页面和电脑上的 WebAI 版本不一致.*（protocol: unknown kind 9）$/);
     expect(linkError('the other side closed the link')).toBeUndefined();
   });
 

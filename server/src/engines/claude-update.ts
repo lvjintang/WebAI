@@ -1,4 +1,4 @@
-// Keeps the official Claude Code binary current without a Claude Web release. The binary ships inside the npm
+// Keeps the official Claude Code binary current without a WebAI release. The binary ships inside the npm
 // package `@anthropic-ai/claude-agent-sdk-<platform>-<arch>`; when the registry has a newer one than the bundled copy
 // it is downloaded (checked against the integrity npm publishes), its `claude[.exe]` extracted to
 // `<data>/engines/claude/<pkg version>/`, and run once with `--version` before it is used. resolveClaudeExe picks the

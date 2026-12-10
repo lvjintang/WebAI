@@ -1,9 +1,9 @@
 // 开场动画: what the main window shows while the server starts, as one self-contained page (a data: URL), so nothing
 // of it can reach the app's own styles.
 //
-// - the classic one (design kit 2026-11-03, claude-web-opening): the 1.45 s wordmark 「Claude Web · by Super NB」;
+// - the classic one (design kit 2026-11-03, claude-web-opening): the 1.45 s wordmark 「WebAI · by Super NB」;
 //   its status line stays empty on a normal start and is only filled in when the start is slow (`setOpeningNote`);
-// - the fancy ones (界面改版方案 第 7 版 #opening): a video pack — the built-in one is 「Claude Web 娘」, a 10 s film that
+// - the fancy ones (界面改版方案 第 7 版 #opening): a video pack — the built-in one is 「WebAI 娘」, a 10 s film that
 //   cuts to black at `logoAt`, where the logo lights up out of its last spark — one of the three drawn scenes of the
 //   轻量版 (点火: the logo drawn in gold, filled, lit; 星图: stars fly into its outline; 字符雨: code rain builds a big
 //   character logo that shrinks into the real one), 网吧开门 (the 3D cafe, its rows lit one by one: three.js from the
@@ -124,7 +124,7 @@ export function openingHtml(o: { dark: boolean; lang: 'zh' | 'en'; title: string
   const note = o.note ?? '';
   const csp = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'";
   return `<!doctype html><html lang="${o.lang === 'zh' ? 'zh-CN' : 'en'}"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><title>${esc(o.title)}</title><style>${css}</style></head>`
-    + `<body><main class="op-stage" aria-label="Claude Web · by ${OPENING_CREDIT}"><div class="op-mark">`
+    + `<body><main class="op-stage" aria-label="WebAI · by ${OPENING_CREDIT}"><div class="op-mark">`
     + '<h1 class="op-title"><span class="op-claude">Claude</span><span class="op-web">Web</span><span class="op-stroke" aria-hidden="true"></span></h1>'
     + `<div class="op-sig"><span><span class="op-by">by</span> ${OPENING_CREDIT}</span><span class="op-logo">${LOGO}</span></div>`
     + `</div><div class="op-note${note ? ' on' : ''}" role="status">${esc(note)}</div></main><script>${js}</script></body></html>`;
@@ -393,7 +393,7 @@ export function fancyOpeningHtml(o: FancyOpeningOptions): string {
     + '<circle class="dotl" cx="710" cy="130" r="130" pathLength="1"/><circle class="dotf" cx="710" cy="130" r="130" fill="#FF5A1F"/></g></svg>';
   const note = o.note ?? '';
   const cls = ['st', lit ? 'lit' : '', cfg.dark ? '' : 'lt', mode === 'thumb' ? 'thumb' : ''].filter(Boolean).join(' ');
-  const body = `<main class="${cls}" aria-label="Claude Web · by ${OPENING_CREDIT}" tabindex="-1">`
+  const body = `<main class="${cls}" aria-label="WebAI · by ${OPENING_CREDIT}" tabindex="-1">`
     + (preview ? '' : '<div class="drag"></div>')
     + (video ? '<video class="film" muted playsinline preload="auto" aria-hidden="true"></video>' : '')
     + (o.kind === 'cafe' ? '<canvas class="cafe" aria-hidden="true"></canvas>' : '')

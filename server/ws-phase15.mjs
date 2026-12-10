@@ -110,7 +110,7 @@ try {
   const peers = await A.req({ kind: 'peers.list' });
   check('A: peers.list never carries the token', peers.length === 1 && !('token' in peers[0]) && !JSON.stringify(peers).includes('enc:'));
   const devs = (await B.req({ kind: 'remote.status' })).devices;
-  check('B: A shows up as a paired device', devs.length === 1 && /Claude Web/.test(devs[0].name), devs[0]?.name);
+  check('B: A shows up as a paired device', devs.length === 1 && /WebAI/.test(devs[0].name), devs[0]?.name);
 
   const psid = `peer_${peerId}~${sidB}`;
   const aList = await until(async () => { const l = await A.req({ kind: 'sessions.list' }); return l.some((s) => s.sessionId === psid) ? l : null; });

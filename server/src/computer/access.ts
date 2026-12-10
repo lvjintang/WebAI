@@ -77,7 +77,7 @@ export class ComputerAccess extends EventEmitter {
    */
   ask(sessionId: string, req: AccessRequest, signal?: AbortSignal): Promise<AccessAnswer> {
     if (!sessionId || (this.d.knows && !this.d.knows(sessionId))) {
-      return Promise.resolve({ granted: false, message: 'This conversation is not open in Claude Web, so the user cannot be asked. Nothing was granted.' });
+      return Promise.resolve({ granted: false, message: 'This conversation is not open in WebAI, so the user cannot be asked. Nothing was granted.' });
     }
     if (signal?.aborted) return Promise.resolve({ granted: false, message: 'cancelled' });
     if (this.d.mode?.(sessionId) === 'bypassPermissions') { this.emit('granted', sessionId, req.apps); return Promise.resolve({ granted: true }); }

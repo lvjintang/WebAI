@@ -50,7 +50,7 @@ export function buildHtml(o: ExportOptions): string {
 </head>
 <body>
 <div class="export-wrap">
-  <div class="export-head"><h1>${esc(o.title)}</h1><div class="meta">${esc(o.meta ?? '')} · ${esc(tr('由 Claude Web 导出 {time}', { time: new Date().toLocaleString(dateLocale()) }))}</div></div>
+  <div class="export-head"><h1>${esc(o.title)}</h1><div class="meta">${esc(o.meta ?? '')} · ${esc(tr('由 WebAI 导出 {time}', { time: new Date().toLocaleString(dateLocale()) }))}</div></div>
   <div class="chat-inner">${clone.innerHTML}</div>
 </div>
 </body>

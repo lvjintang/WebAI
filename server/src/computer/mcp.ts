@@ -8,15 +8,15 @@
  * the first call that needs it). On other platforms the server still starts and lists its tools; every call answers
  * that computer use is Windows-only.
  *
- * Who approves: started by Claude Web (CW_COMPUTER_ASK_URL set), every `request_access` is put to the user by Claude
+ * Who approves: started by WebAI (CW_COMPUTER_ASK_URL set), every `request_access` is put to the user by Claude
  * Web itself before anything is granted (`askHost` → POST /api/computer/ask → a card in the app, computer/access.ts) —
  * so it does not matter what the conversation's own permission mode lets through. Started by anything else, the
  * host is expected to ask the user before every `request_access` call. Either way the other tools can be let
  * through: what they may do is decided here, from what was granted (grants.ts).
  *
  * Env: CW_COMPUTER_ASK_URL + CW_COMPUTER_TOKEN_FILE (or CW_COMPUTER_TOKEN) + CW_SESSION_ID — where to ask, this
- * start's secret, and whose conversation this is. CW_COMPUTER_SELF_EXE — the Claude Web desktop executable, which is
- * never a target (optional: a window titled "Claude Web" never is either). CW_COMPUTER_DEBUG=1 — every helper
+ * start's secret, and whose conversation this is. CW_COMPUTER_SELF_EXE — the WebAI desktop executable, which is
+ * never a target (optional: a window titled "WebAI" never is either). CW_COMPUTER_DEBUG=1 — every helper
  * request and its duration on stderr.
  */
 import fs from 'node:fs';
@@ -30,22 +30,22 @@ import { INSTRUCTIONS, SERVER_NAME, TOOLS } from './tools.js';
 
 const PROTOCOL_VERSION = '2025-06-18';
 
-/** How long the user has to answer (Claude Web gives up a little earlier and says so itself). */
+/** How long the user has to answer (WebAI gives up a little earlier and says so itself). */
 const ASK_WAIT_MS = 5 * 60_000;
 
 /**
- * Put a `request_access` to the user through Claude Web. Never throws: anything but a clear yes is a no, with the
+ * Put a `request_access` to the user through WebAI. Never throws: anything but a clear yes is a no, with the
  * reason for the model to read.
  */
 export async function askHost(env: NodeJS.ProcessEnv, ask: AccessAsk, fetchFn: typeof fetch = fetch): Promise<AccessVerdict> {
   const no = (message: string): AccessVerdict => ({ granted: false, message });
   const url = env.CW_COMPUTER_ASK_URL?.trim();
-  if (!url) return no('Claude Web cannot be asked (no address to ask at), so nothing was granted.');
+  if (!url) return no('WebAI cannot be asked (no address to ask at), so nothing was granted.');
   let token = env.CW_COMPUTER_TOKEN ?? '';
   if (!token && env.CW_COMPUTER_TOKEN_FILE) {
     try { token = fs.readFileSync(env.CW_COMPUTER_TOKEN_FILE, 'utf8').trim(); } catch { /* reported below */ }
   }
-  if (!token) return no('Claude Web cannot be asked (its secret could not be read — it may have been restarted), so nothing was granted.');
+  if (!token) return no('WebAI cannot be asked (its secret could not be read — it may have been restarted), so nothing was granted.');
   try {
     const res = await fetchFn(`${url.replace(/\/+$/, '')}/api/computer/ask`, {
       method: 'POST',
@@ -53,12 +53,12 @@ export async function askHost(env: NodeJS.ProcessEnv, ask: AccessAsk, fetchFn: t
       body: JSON.stringify({ sessionId: env.CW_SESSION_ID ?? '', ...ask }),
       signal: AbortSignal.timeout(ASK_WAIT_MS),
     });
-    if (res.status !== 200) return no(`Claude Web did not take the request (HTTP ${res.status}) — it may have been restarted. Nothing was granted.`);
+    if (res.status !== 200) return no(`WebAI did not take the request (HTTP ${res.status}) — it may have been restarted. Nothing was granted.`);
     const j = (await res.json()) as { granted?: unknown; message?: unknown };
     if (j?.granted === true) return { granted: true };
     return no(typeof j?.message === 'string' && j.message ? j.message : 'The user declined. Nothing was granted.');
   } catch (e) {
-    return no(`Claude Web could not be reached to ask the user (${(e as Error)?.name === 'TimeoutError' ? 'no answer in time' : (e as Error)?.message ?? e}). Nothing was granted.`);
+    return no(`WebAI could not be reached to ask the user (${(e as Error)?.name === 'TimeoutError' ? 'no answer in time' : (e as Error)?.message ?? e}). Nothing was granted.`);
   }
 }
 

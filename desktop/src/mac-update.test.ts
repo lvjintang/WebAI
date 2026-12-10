@@ -41,7 +41,7 @@ describe.skipIf(process.platform !== 'darwin')('an update from a dmg', () => {
     const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cw-macdmg-')));
     try {
       const src = path.join(root, 'src');
-      const app = path.join(src, 'Claude Web.app');
+      const app = path.join(src, 'WebAI.app');
       fs.mkdirSync(path.join(app, 'Contents', 'MacOS'), { recursive: true });
       fs.writeFileSync(path.join(app, 'Contents', 'Info.plist'), [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -49,27 +49,27 @@ describe.skipIf(process.platform !== 'darwin')('an update from a dmg', () => {
         '<plist version="1.0"><dict>',
         '<key>CFBundleIdentifier</key><string>com.claude-web.desktop</string>',
         '<key>CFBundleShortVersionString</key><string>9.9.9</string>',
-        '<key>CFBundleExecutable</key><string>Claude Web</string>',
+        '<key>CFBundleExecutable</key><string>WebAI</string>',
         '</dict></plist>', ''].join('\n'));
-      fs.writeFileSync(path.join(app, 'Contents', 'MacOS', 'Claude Web'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
-      fs.symlinkSync('MacOS/Claude Web', path.join(app, 'Contents', 'link'));
+      fs.writeFileSync(path.join(app, 'Contents', 'MacOS', 'WebAI'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+      fs.symlinkSync('MacOS/WebAI', path.join(app, 'Contents', 'link'));
       fs.symlinkSync('/Applications', path.join(src, 'Applications'));
       execFileSync('/usr/bin/codesign', ['--force', '--sign', '-', app]);
 
       const dir = path.join(root, 'update');
       fs.mkdirSync(dir);
-      const dmg = path.join(dir, 'ClaudeWeb-9.9.9-mac-arm64.dmg');
-      execFileSync('/usr/bin/hdiutil', ['create', '-quiet', '-volname', 'Claude Web 9.9.9', '-srcfolder', src, '-format', 'UDZO', dmg]);
+      const dmg = path.join(dir, 'WebAI-9.9.9-mac-arm64.dmg');
+      execFileSync('/usr/bin/hdiutil', ['create', '-quiet', '-volname', 'WebAI 9.9.9', '-srcfolder', src, '-format', 'UDZO', dmg]);
       const bytes = fs.readFileSync(dmg);
       const file = { url: path.basename(dmg), sha512: crypto.createHash('sha512').update(bytes).digest('base64'), size: bytes.length };
 
       const u = new MacSelfUpdate(dir);
       const done: number[] = [];
       const staged = await u.fetch('9.9.9', `https://example.invalid/${file.url}`, file, (p) => done.push(p));
-      expect(staged).toEqual({ version: '9.9.9', app: path.join(dir, 'new', 'Claude Web.app') });
+      expect(staged).toEqual({ version: '9.9.9', app: path.join(dir, 'new', 'WebAI.app') });
       expect(done.at(-1)).toBe(100);
-      expect(fs.statSync(path.join(staged.app, 'Contents', 'MacOS', 'Claude Web')).mode & 0o111).toBeTruthy();
-      expect(fs.readlinkSync(path.join(staged.app, 'Contents', 'link'))).toBe('MacOS/Claude Web');
+      expect(fs.statSync(path.join(staged.app, 'Contents', 'MacOS', 'WebAI')).mode & 0o111).toBeTruthy();
+      expect(fs.readlinkSync(path.join(staged.app, 'Contents', 'link'))).toBe('MacOS/WebAI');
       execFileSync('/usr/bin/codesign', ['--verify', '--strict', staged.app]); // throws if the signature did not survive
       expect(fs.existsSync(dmg)).toBe(false); // the copied app is what is kept
       expect(fs.existsSync(path.join(dir, 'mnt'))).toBe(false); // detached and gone

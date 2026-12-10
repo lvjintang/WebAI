@@ -79,7 +79,7 @@ function tsxLoader(): string {
 /**
  * The desktop app's own executable — never a target of the agent's input. Only when this server runs inside the
  * app (Electron): under plain `node` the executable is node itself, which is not the app (there the window is a
- * browser tab titled "Claude Web", which the title check covers).
+ * browser tab titled "WebAI", which the title check covers).
  */
 export function selfExe(): string | undefined {
   return process.versions.electron ? process.execPath : undefined;

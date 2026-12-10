@@ -741,7 +741,7 @@ function applySystem(c: Conversation, m: any) {
       return;
     }
     case 'cw_notice': {
-      // a line from Claude Web itself (server session-runner `notice`): what it is doing for this conversation
+      // a line from WebAI itself (server session-runner `notice`): what it is doing for this conversation
       if (typeof m.text === 'string' && m.text) c.items.push({ kind: 'system', id: m.uuid ?? `cwn-${clock()}`, subtype: 'notice', level: 'info', text: m.text });
       return;
     }

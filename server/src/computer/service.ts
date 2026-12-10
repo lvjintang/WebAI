@@ -65,7 +65,7 @@ export interface AutomationResult {
   error?: string;
   /** the window in front changed between the look and the action: nothing was sent */
   changed?: boolean;
-  /** Claude Web itself was in front or under the point: nothing was sent */
+  /** WebAI itself was in front or under the point: nothing was sent */
   self?: boolean;
   sent?: number;
 }
@@ -87,7 +87,7 @@ const bad = (text: string): Step => ({ ok: false, text });
 const JPEG = 'image/jpeg';
 const MAX_TYPE_CHARS = 20_000;
 const MAX_BATCH = 50;
-const SELF_REFUSAL = 'Claude Web itself is in the way, and this server never sends input to it. Nothing was sent.';
+const SELF_REFUSAL = 'WebAI itself is in the way, and this server never sends input to it. Nothing was sent.';
 /** The access request the user approved did not say this would be done: it is not done until one that says so is approved. */
 const notApproved = (what: string, flag: keyof GrantFlags) => `${what} was not part of what the user approved, so nothing was done. If the task needs it, call request_access again with ${flag}: true (and the applications you need) — the user is asked.`;
 
@@ -112,7 +112,7 @@ export interface ComputerOptions {
   /** null: this platform has no helper — every call answers UNSUPPORTED_TEXT */
   helper: HelperLike | null;
   /**
-   * Asks the user (Claude Web shows the request and waits for the answer: mcp.ts `askHost`). Without one, a
+   * Asks the user (WebAI shows the request and waits for the answer: mcp.ts `askHost`). Without one, a
    * `request_access` that arrives here is taken as already approved by whoever hosts this server.
    */
   approve?: (ask: AccessAsk) => Promise<AccessVerdict>;
@@ -330,17 +330,17 @@ export class ComputerService {
     for (const raw of apps as string[]) {
       const name = raw.trim();
       if (!normalizeApp(name) || name.length > 80) { denied.push({ app: raw, reason: 'not an application name' }); continue; }
-      if (namesSelf(name)) { denied.push({ app: name, reason: 'Claude Web itself can never be controlled: the user answers its prompts themselves' }); continue; }
+      if (namesSelf(name)) { denied.push({ app: name, reason: 'WebAI itself can never be controlled: the user answers its prompts themselves' }); continue; }
       const hits = running.filter((w) => grantCovers(name, w));
       if (hits.length && hits.every((w) => sameExe(w.exe, this.self.exe))) {
-        denied.push({ app: name, reason: 'this name refers to Claude Web itself, which can never be controlled' });
+        denied.push({ app: name, reason: 'this name refers to WebAI itself, which can never be controlled' });
         continue;
       }
       wanted.push({ name, hits });
     }
     const flag = (f: 'clipboardRead' | 'clipboardWrite' | 'systemKeyCombos') => a[f] === true;
     if (wanted.length && this.opts.approve) {
-      // the user's yes, from Claude Web itself — whatever the conversation's own permission mode lets through, except
+      // the user's yes, from WebAI itself — whatever the conversation's own permission mode lets through, except
       // 完全放开, which access.ts grants without a card
       const said = await this.opts.approve({ apps: wanted.map((w) => w.name), reason: a.reason.trim(), clipboardRead: flag('clipboardRead'), clipboardWrite: flag('clipboardWrite'), systemKeyCombos: flag('systemKeyCombos') });
       if (!said.granted) return bad(JSON.stringify({ granted: [], denied: [...wanted.map((w) => ({ app: w.name, reason: said.message })), ...denied], allGranted: this.grants.names() }));
@@ -378,7 +378,7 @@ export class ComputerService {
   private async openApplication(a: Record<string, unknown>): Promise<Step> {
     const name = typeof a.app === 'string' ? a.app.trim() : '';
     if (!name) return bad('"app" must be the name of a granted application.');
-    if (namesSelf(name)) return bad('Claude Web itself is never controlled or brought forward by this server.');
+    if (namesSelf(name)) return bad('WebAI itself is never controlled or brought forward by this server.');
     const grant = this.grants.named(name);
     if (!grant) return bad(`"${name}" is not a granted application. Call request_access for it first. Granted: ${this.grants.names().join(', ')}.`);
     const mine = (w: WindowApp) => grantCovers(grant.name, w) && !isSelf(w, this.self);
@@ -419,7 +419,7 @@ export class ComputerService {
       .filter((e: any) => e && typeof e.name === 'string' && typeof e.appId === 'string' && e.appId);
     const pick = pickStartApp(grantName, entries) ?? pickStartApp(asked, entries);
     if (!pick) return { ok: false, text: `"${grantName}" is not running, and no installed application of that name was found in the Start menu. Ask the user to open it, then take a screenshot.` };
-    if (namesSelf(pick.name)) return { ok: false, text: 'Claude Web itself is never started or brought forward by this server.' };
+    if (namesSelf(pick.name)) return { ok: false, text: 'WebAI itself is never started or brought forward by this server.' };
     const r = await this.ask('launch', { appId: pick.appId }, 30_000);
     if (!r.ok) return { ok: false, text: `Could not start "${pick.name}": ${r.error ?? 'unknown error'}.` };
     return { ok: true, what: `"${pick.name}"` };
@@ -429,7 +429,7 @@ export class ComputerService {
 
   private frontLine(fg: WindowApp | null): string {
     if (!fg) return 'No window is in front.';
-    if (isSelf(fg, this.self)) return 'In front: Claude Web itself — input is never sent to it.';
+    if (isSelf(fg, this.self)) return 'In front: WebAI itself — input is never sent to it.';
     if (this.grants.covering(fg)) return `In front: ${describeApp(fg)} — granted.`;
     return `In front: ${describeApp(fg)} — not granted, so input is refused while it is in front (request_access for it, or open_application for a granted one).`;
   }

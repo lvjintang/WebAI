@@ -287,7 +287,7 @@ export const EGO_TOOLS = [
   {
     name: 'ego_browser_guide',
     title: 'How to use ego lite',
-    description: 'Read how to drive ego lite (the user\'s own browser app, with their sign-ins) through ego_browser: the script API (taskSpace, page.goto / snapshot / click / fill / screenshot …) and Claude Web\'s conventions. Read it once in each conversation before the first ego_browser call.',
+    description: 'Read how to drive ego lite (the user\'s own browser app, with their sign-ins) through ego_browser: the script API (taskSpace, page.goto / snapshot / click / fill / screenshot …) and WebAI\'s conventions. Read it once in each conversation before the first ego_browser call.',
     inputSchema: { type: 'object', properties: {} },
     annotations: { title: 'How to use ego lite', readOnlyHint: true, openWorldHint: false },
     _meta: ALWAYS_LOAD,
@@ -346,26 +346,26 @@ export function callServer(tool: string, args: Record<string, unknown>, env: Nod
     const req = http.request(target, { method: 'POST', agent: DIRECT, headers: { 'content-type': 'application/json', 'content-length': body.length, authorization: `Bearer ${secret(env)}` }, timeout: timeoutMs }, (res) => {
       const chunks: Buffer[] = [];
       res.on('data', (c: Buffer) => chunks.push(c));
-      res.on('error', (e) => resolve(failed(tr('和 Claude Web 的连接断了：{message}', { message: e.message }))));
+      res.on('error', (e) => resolve(failed(tr('和 WebAI 的连接断了：{message}', { message: e.message }))));
       res.on('end', () => {
         const text = Buffer.concat(chunks).toString('utf8');
         if (res.statusCode !== 200) {
           // 401 / 404: this process outlived the server that started it (a restart makes a new secret)
-          resolve(failed(res.statusCode === 401 || res.statusCode === 404 ? tr('联网工具连不上启动它的 Claude Web（可能已经重启）。重新打开这个对话再试。') : tr('Claude Web 没有完成这次调用（HTTP {statusCode}）{v}', { statusCode: res.statusCode, v: text ? `：${text.slice(0, 300)}` : '' })));
+          resolve(failed(res.statusCode === 401 || res.statusCode === 404 ? tr('联网工具连不上启动它的 WebAI（可能已经重启）。重新打开这个对话再试。') : tr('WebAI 没有完成这次调用（HTTP {statusCode}）{v}', { statusCode: res.statusCode, v: text ? `：${text.slice(0, 300)}` : '' })));
           return;
         }
         try {
           const j = JSON.parse(text);
-          resolve(Array.isArray(j?.content) ? { content: j.content, ...(j.isError ? { isError: true } : {}) } : failed(tr('Claude Web 的回答读不懂。')));
+          resolve(Array.isArray(j?.content) ? { content: j.content, ...(j.isError ? { isError: true } : {}) } : failed(tr('WebAI 的回答读不懂。')));
         } catch {
-          resolve(failed(tr('Claude Web 的回答读不懂。')));
+          resolve(failed(tr('WebAI 的回答读不懂。')));
         }
       });
     });
     req.on('timeout', () => req.destroy(new Error(tr('超时'))));
     // the agent cancelled the call (the turn was stopped): closing the request stops the work on the server
     signal?.addEventListener('abort', () => req.destroy(new Error(tr('已取消'))), { once: true });
-    req.on('error', (e) => resolve(failed(tr('联网工具连不上 Claude Web：{message}', { message: e.message }))));
+    req.on('error', (e) => resolve(failed(tr('联网工具连不上 WebAI：{message}', { message: e.message }))));
     req.end(body);
   });
 }

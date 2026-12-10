@@ -7,7 +7,7 @@ import { explainDial, explainFiles, explainLinkEnd, explainPairDial, explainPcEr
 import { PcStatusError } from './assets';
 
 // spec §10, verbatim
-const PC_SILENT = '电脑没有回应：电脑可能关机、睡眠，或 Claude Web 没在运行。';
+const PC_SILENT = '电脑没有回应：电脑可能关机、睡眠，或 WebAI 没在运行。';
 const NO_BROKER = '连不上牵线服务器：这个网络可能拦了，换个网络试试。';
 const RELAY = '直连没打通，已改用慢速转发：文字能用，文件预览和上传不能用。';
 const UNREACHABLE = '连不上。可以先用 IM 机器人（设置 → IM 机器人）。';

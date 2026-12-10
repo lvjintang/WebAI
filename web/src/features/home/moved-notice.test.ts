@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { movedLines, showMovedNotice } from './moved-notice';
 
 describe('「东西搬到哪了」', () => {
-  it('shows once to someone who used Claude Web before, never to a fresh install, never after dismissing', () => {
+  it('shows once to someone who used WebAI before, never to a fresh install, never after dismissing', () => {
     const base = { metaLoaded: true, seen: false, onboarded: true, projects: 2 };
     expect(showMovedNotice(base)).toBe(true);
     expect(showMovedNotice({ ...base, onboarded: false })).toBe(true); // an old install that skipped the wizard

@@ -67,7 +67,7 @@ export const KNOWN_APPS: KnownApp[] = [
   { names: ['QQ Music', 'QQ音乐', 'QQMusic'], procs: ['QQMusic'] },
 ];
 
-/** Lowercase, width-folded, without `.exe`, spaces or punctuation: "Claude Web.exe" and "claude-web" are the same name. */
+/** Lowercase, width-folded, without `.exe`, spaces or punctuation: "WebAI.exe" and "web-ai" are the same name. */
 export function normalizeApp(s: string): string {
   return String(s ?? '').normalize('NFKC').toLowerCase().trim().replace(/\.exe$/, '').replace(/[^\p{L}\p{N}+#]/gu, '');
 }
