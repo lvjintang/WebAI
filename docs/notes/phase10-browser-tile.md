@@ -1,0 +1,27 @@
+# 内嵌浏览器（阶段 10，2026-09-04）
+
+- `Tile` 加了 `{kind:'browser'; url}`。桌面端 `webviewTag: true` 渲染 `<webview>`（`will-attach-webview` 里把我们的 preload 摘掉、`did-attach-webview` 里拒绝弹窗）；浏览器端降级成受限 iframe，**被 `X-Frame-Options` 拒绝的站点就是一片空白，这是浏览器行为不是 bug**，底部一直提示「用右上角在系统浏览器打开」。
+- 地址栏的 `normalise()` 认 `localhost:3000`、`:3000`、裸域名，都不像就当搜索词丢给 Google。
+- **Google 登录**（2026-10-23，用户报告「Couldn't sign you in / This browser or app may not be secure」）：原因是我们自己洗的 UA（`user-agent.ts`）——说是 Chrome、客户端提示里却没有 Google Chrome，Google 判成冒充。实测（`<webview>`、真输入、不挂调试器）：洗过的 → 每次 `/signin/rejected`；Electron 原样的（带不带 `claude-web/x` 都行）→ 正常进到密码 / 人机验证；Firefox 的 → 也拒。所以 `desktop/src/sign-in-ua.ts` 只在 `https://accounts.google.com` / `accounts.youtube.com` 上用原样的 UA，别处照旧洗过的（搜索引擎要）。
+  - **换 UA 的时机全是实测出来的**（Electron 44，`desktop/src/main.ts` 的 `did-attach-webview`）：重定向里 `setUserAgent` → Electron 自己从头重来（-3，标签不报错）；`will-navigate` 里 `setUserAgent` → 会重载**当前页**、把这次跳转丢了，所以要 `preventDefault` + `loadURL`；`did-start-navigation` 里 `setUserAgent` → 只有页面 JS 拿到新的、请求头还是旧的（Google 正好查这种不一致），所以要 `loadURL` 重来；新标签页一开就是登录页 → 头一次加载早于 `did-attach-webview`，在 `will-attach-webview` 里设 `params.useragent`。
+  - **出来不重来**：从登录页重定向回站点时保留原样 UA（重来会把登录的最后一步、可能是 POST，用另一个 UA 再发一遍），下一次去别处时才静默换回洗过的。
+  - 被取消重来的那次会报 -2：`BrowserPanel.tsx` / `BrowserTile.tsx` 在 `did-navigate` 时清掉错误卡（真加载失败不会走到 `did-navigate`，实测）。
+  - 没验证到的：真账号走完密码那步（没有可用的账号）；站点用 `window.open` 弹窗登录（GIS popup）时，弹窗被我们变成新标签，没有 `window.opener`，站点可能收不到结果。
+  - 测 Google 登录别用 CDP 连 guest 页（Google 把调试器当自动化，会混进结论；没单独测过它一个能不能导致被拒）。只连 app 页、经 `<webview>` 元素的 `executeJavaScript` 驱动；`<webview>.sendInputEvent` 的鼠标在窗口被挡住时进不去，提交用页面里的 `click()`。
+
+## 阶段 B（2026-10-24）收尾时查出的
+
+- **停止加载按钮以前没用**：`drive()` 用的 `guestOf()` 要等 `dom-ready`，一直加载不完的页（正是要按停止的时候）永远到不了 dom-ready，按钮什么都不做。现在 stop / reload 用 `guestElOf()`（不管 ready 没有）。钩子 `.bw [data-id=stop]` / `[data-id=reload]`。
+- **file:// 页面里的 Worker 能读任意文件**（任务 9 欠的安全检查查出来的）：`file-guard.ts` 的 `webRequest` 拦得住页面自己的 fetch，但 blob: 的专用 Worker 和 SharedWorker 发的 file: 请求（fetch、同步 XHR）**根本不经过 `webRequest`，也不经过 `protocol.handle`**（实测：去掉 CSP 只留 handler 时照样读到）。现在守卫在浏览器的几个分区上自己接管 file:（`protocol.handle('file')`）：只服务 `webRequest` 刚放行的顶层加载（`takeServe`，一次），带 `Content-Security-Policy: worker-src 'none'; child-src 'none'; frame-src 'none'; object-src 'none'`——Worker 根本起不来。真机检查在 `scripts/ui-smoke.cjs` 的 `browser-b` 段最后一条。
+- **ui-smoke 的 `browser-b` 段**：主窗口是 offscreen、没有 `<webview>`，所以另开一个能放 webview 的窗口，preload 里放一个最小的 `window.desktop`（`allowFileOnce` / `guestEmulate` 背后是桌面版真的 `file-guard.js` / `guest-tools.js`）。查：回复里的网页链接开成内置浏览器标签、⋯ 菜单每一项、手机视口让 webview 变 390×844 且页面宽 390、加载中有停止且按了真停、标注画一个框计数 1 且关闭时问丢掉、carryOut click 时出现光标、接管后 click 被拒、Worker 读不到文件。
+- **修正一轮（2026-10-25，`.superpowers/sdd/2026-10-24-stage-b-browser/fix-wave-report.md`）**：
+  - **本地页面的同目录资源**：授权过的 file: 标签现在能加载自己文件夹（含子文件夹）里的 script / stylesheet / image / font / media（`file-guard.ts` 的 `assetAllowed`：不含页面本身、不跨编码的分隔符 `%2F %5C`、页面在盘根时不给）；fetch / XHR / 框架 / Worker 照旧拒，CSP 照旧。`fileRequestAllowed` 本身没变（仍只认顶层）。
+  - **cw-local 分区**：file: 标签开在内存里的 `cw-local`（`state.ts` 的 `LOCAL_PARTITION`，桌面版 `guest-tools.ts` 同名常量，启动时和其它分区一起 `guardSession`），不和登录态的分区挨着。没写 partition 的 `<webview>` 直接不让挂（`will-attach-webview` 里 `preventDefault`），默认会话从不被当浏览器分区守。
+  - **被拒的本地页**：不再是一块白——`did-fail-load` 的 `validatedURL` 是 file:，或停下来时 `getURL()` 为空 / about:blank，标签里写「这个本地页面没有打开」。没页面的标签上任何脚本调用先被 `guest.ts` 的 `scriptable()` 拦住（以前 `executeJavaScript` 会把整个应用窗口带崩）。
+  - **下载**：一个页面 10 秒内最多 5 个（多的取消，行里写「网页一下要下载太多文件，已拦下」）；程序 / 脚本类后缀（`guest-tools.ts` 的 `isRisky`）下载条上没有「打开」，壳的 `download:open` 也拒，只能在文件夹中显示；文件名对这类文件整段显示（换行）。
+  - **壳的 IPC** 只答自己窗口的顶层 frame（`ipc-guard.ts` 的 `fromOurWindow`：`fromWebContents` 对 webview 返回宿主窗口，不能当检查）；`desktop:openPath` 只开本机绝对路径（`openablePath`：拒 UNC / `\??\` / 设备路径 / 带 scheme 的）。
+  - **自动打开**：写好的文档以 `background` 方式开成标签（不顶掉对话）；路径先按 Windows 的规则消掉 `.` / `..` / 空段再判网络路径；同一页又被改写、标签还开着 → 重新加载那个标签。
+  - **第二轮（加固）**：同目录资源在 file: 处理器里再按**真实路径**查（`assetInside`：`fs.realpath` 文件和页面文件夹，Windows 不分大小写、按分隔符判，`C:\proj2` 不在 `C:\proj` 里）——文件夹里指向别处的 junction / 符号链接不算「里面」；页面文件夹就是家目录或盘根时只给页面本身（`isHomeOrRoot`，URL 层 `assetAllowed` 也查家目录）。`FileGuard.served()` 告诉处理器这个资源是给哪个授权页的。CSP 加了 `connect-src 'none'`。`isRisky` 的点转义了，补了 xll / msix / appx / appinstaller / wsc / sct 等。接管时被拒的 open 不再先建空标签、不把面板顶出来（`host.ts`）。`browser_eval` 两种写法都不通过解析时先报语法错误、什么都不跑（`ops.ts` 的 `evalSyntaxError`）。加载失败：-3 什么都不说；只有守卫拒的码（-20 / -10 / -379，`panel-logic.ts` 的 `loadFailure`）才说「这个本地页面没有打开」，其它（比如文件不存在 -6）照常写加载失败。
+  - **自动检查**只重载这个对话自己的标签、项目 launch.json 的地址、或没人占着的 localhost 标签（别的对话的 Agent 标签、还在加载的不算）；对话不在屏幕上、页面有焦点（用户在打字）都不重载。「让 Claude 修」没截图又有草稿时把报错接在草稿后面，并说放进去了什么。
+- 坑：没有 `<meta name=viewport>` 的测试页在手机视口里 `innerWidth` 是 980；Cookie 模式（分区）换了只影响之后新开的标签——一个 webview 的分区在第一次导航后就定了，要换只能重建 webview；纯网页版（没有桌面壳）只有 open / read（服务端抓取），会改页面的工具回「需要桌面版」，⋯ 菜单里截图 / 视口 / 本地 HTML / 导入 Cookie / 清除数据这些都不出现。
+- **卡住的脚本（A5）**：`browser_eval` 跑 `while (1) {}` 15 s 后（host.ts `EVAL_LIMIT_MS`）`desktop:browser:recover` 结束这个页面的渲染进程再重载——在 `guest-tools.ts` 的 `endStuckPage`（ui-smoke 的替身也调它）。**重载必须等 `render-process-gone`**（最多 3 s，之后 4 s 还 `isCrashed()` 就再重载一次）：以前是 `forcefullyCrashRenderer()` 后 100 ms 就 `reload()`，机器忙时 reload 先到，发给了正在死的渲染进程、跟着它一起丢了，页面停在「已崩溃、没有新渲染进程」，之后每个 `executeJavaScript` 都永远不回（ui-smoke A5 偶发：下一个 read 等满 28 s）。用临时 Electron 脚本复现过：crash 后立刻 reload → `isCrashed()` 一直 true、脚本全超时；等 gone 再 reload → 好。guest 在自己的分区里，Chromium 不会和应用窗口共用进程（实测 pid 不同），`endStuckPage` 仍拒绝结束和请求窗口同 pid 的页面。网页侧 `guest.ts` 的 `runIn` 对 `isCrashed()` 的页面立刻报「这个页面崩溃了，正在重新加载」，不再干等。

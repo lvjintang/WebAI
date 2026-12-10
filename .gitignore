@@ -1,0 +1,28 @@
+node_modules/
+web/dist/
+web/dist-shell/
+server/dist/
+desktop/dist/
+dist-desktop/
+dist-desktop-*/
+# pinned sidecars, fetched by scripts/sidecars/fetch.mjs (never committed)
+vendor/sidecars/*
+!vendor/sidecars/.gitkeep
+# CLIProxyAPI / Magpie builds, fetched by scripts/engines/fetch.mjs before packaging (never committed)
+vendor/engines/*
+!vendor/engines/.gitkeep
+# node-datachannel compiled for macOS 12 by scripts/mac/build-datachannel.sh (the mac release jobs cache it)
+vendor/datachannel/
+*.log
+hello.txt
+color.txt
+.superpowers/
+.claude/worktrees/
+.claude/workflow-runs/
+.claude/scheduled_tasks.lock
+
+# 论坛发帖和调研草稿（不入库，和以前一样）
+论坛发文-*.md
+论坛图/
+reports/
+research_notes/

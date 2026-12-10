@@ -1,2 +1,8 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Store every text file with LF in git; checkouts keep LF too (editors on Windows handle it).
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary
+*.mp4 binary
+*.webm binary
+*.webp binary

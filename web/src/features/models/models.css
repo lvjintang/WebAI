@@ -1,0 +1,147 @@
+/* ---------- unified model picker (ModelMenu / ModelChip) and Settings → Models ---------- */
+.mm-anchor { position: relative; display: inline-flex; min-width: 0; }
+.mm-anchor > .chip { max-width: 100%; }
+.mm-chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+
+.menu.mm { display: flex; flex-direction: column; padding: 6px; width: max-content; min-width: 320px; max-width: min(560px, calc(100vw - 16px)); max-height: min(560px, 70vh); overflow: hidden; z-index: 40; }
+.menu.mm.fixed { position: fixed; z-index: 1000; }
+.menu.mm.up { bottom: calc(100% + 6px); }
+.menu.mm.down { top: calc(100% + 6px); }
+.menu.mm.right { right: 0; }
+.menu.mm.left { left: 0; }
+
+/* UI refresh §6: the menu's parts are set apart by space and a fill, not by lines to its edges — the search box is a
+   borderless field, 智能程度 a label over a segmented control (ui/Segmented.tsx), the rows 34px with an 8px radius */
+.mm-search { flex: none; display: flex; align-items: center; gap: 8px; height: 34px; margin-bottom: 4px; padding: 0 6px 0 10px; border-radius: var(--r-md); background: var(--fill-subtle); color: var(--ink-4); }
+.mm-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--ink-1); font-size: var(--fs-base); }
+.mm-search input::placeholder { color: var(--ink-4); }
+.mm-note { flex: none; margin-bottom: 4px; padding: 6px 10px; border-radius: var(--r-md); font-size: var(--fs-sm); color: var(--ink-3); background: var(--fill-subtle); }
+
+.mm-list { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0; overscroll-behavior: contain; }
+.mm-sec + .mm-sec { margin-top: 4px; }
+.mm-head { display: flex; align-items: center; gap: 6px; padding: 8px 10px 4px; font-size: var(--fs-meta); line-height: 16px; color: var(--ink-4); min-width: 0; }
+.mm-head .t { color: var(--ink-3); font-weight: 600; white-space: nowrap; }
+.menu .mm-head button.mm-headlink { width: auto; margin-left: auto; padding: 0 6px; min-height: 0; border-radius: var(--r-sm); font-size: var(--fs-meta); color: var(--accent-text); white-space: nowrap; }
+.menu .mm-head button.mm-headlink:hover { background: var(--layer-hover); }
+.mm-head .ty { font-size: 10px; padding: 0 5px; border-radius: var(--r-sm); background: var(--surface-2); color: var(--ink-4); }
+.mm-head .meta { margin-left: auto; white-space: nowrap; }
+.mm-head .err { margin-left: auto; color: var(--err); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; max-width: 60%; }
+
+/* the active row follows the pointer (and the arrow keys): lit at once, fading out in 150ms (§4.5) */
+.mm-row { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 6px 0 8px; border-radius: var(--r-row); cursor: pointer; font-size: var(--fs-base); color: var(--ink-1); min-width: 0; transition: background-color 150ms linear; }
+.mm-row.active { background: var(--layer-hover); transition-duration: 0s; }
+.mm-row.cur .m { font-weight: 600; }
+.mm-check { width: 16px; flex: none; display: inline-flex; justify-content: center; color: var(--accent-text); }
+/* flex-basis auto, not 0: Chromium sizes a max-content container from the items' flex bases */
+.mm-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mm-label .p { color: var(--ink-4); }
+/* the model's context window after its name (A7: the account's 1M / 200K, a provider's window) */
+.mm-label .mm-win { margin-left: 6px; padding: 0 4px; border: var(--hairline) solid var(--edge-default); border-radius: var(--r-sm); font-size: var(--fs-micro); line-height: 15px; color: var(--ink-4); font-variant-numeric: tabular-nums; vertical-align: 1px; }
+.mm-hint { flex: none; font-size: var(--fs-sm); color: var(--ink-4); white-space: nowrap; }
+.mm-row .badge { flex: none; }
+.mm-star, .menu.mm .mm-star { flex: none; padding: 0; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: var(--r-sm); color: var(--ink-4); opacity: 0; transition: opacity var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out); }
+/* the .menu.mm variants out-rank the generic `.menu button` rules (width 100%, grey svg) */
+.mm-row:hover .mm-star, .mm-row.active .mm-star, .mm-star.on, .mm-star:focus-visible,
+.menu.mm .mm-row:hover .mm-star, .menu.mm .mm-row.active .mm-star, .menu.mm .mm-star.on, .menu.mm .mm-star:focus-visible { opacity: 1; }
+.menu.mm .mm-star > svg { color: inherit; }
+.mm-star:hover, .menu.mm .mm-star:hover { color: var(--ink-1); background: var(--layer-hover); }
+.mm-star.on, .menu.mm .mm-star.on { color: var(--warn); }
+.mm-star.on svg path { fill: currentColor; }
+.mm-empty { padding: 18px 12px; text-align: center; color: var(--ink-4); font-size: var(--fs-sm); }
+
+/* the one line left: it stops 6px short of the menu's edges (the menu's own padding) */
+.mm-foot { flex: none; display: flex; align-items: center; gap: 4px; margin-top: 6px; padding: 6px 0 0; border-top: var(--hairline) solid var(--edge-subtle); }
+.mm-foot .grow { flex: 1; }
+.menu .mm-foot button { width: auto; min-height: 30px; font-size: var(--fs-sm); color: var(--ink-2); padding: 0 10px; }
+.menu .mm-foot button:disabled { opacity: 0.7; cursor: default; }
+
+/* Settings → Models */
+.models-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.models-top .field { flex: 1; min-width: 180px; }
+.models-fetch { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; margin-bottom: 12px; }
+.models-fetch .pf { display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border: var(--hairline) solid var(--edge-subtle); border-radius: var(--r-md); background: var(--surface-1); min-width: 0; }
+.models-fetch .pf .n { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink-1); min-width: 0; }
+.models-fetch .pf .n span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.models-fetch .pf .n .icon-btn { margin-left: auto; }
+.models-fetch .pf .s { font-size: var(--fs-sm); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.models-fetch .pf .s.err { color: var(--err); }
+.models-table-wrap { overflow-x: auto; border: var(--hairline) solid var(--edge-subtle); border-radius: var(--r-md); }
+.models-table { width: 100%; border-collapse: collapse; font-size: var(--fs-base); }
+.models-table th { text-align: left; font-weight: var(--fw-strong); font-size: var(--fs-sm); color: var(--ink-4); padding: 6px 10px; border-bottom: var(--hairline) solid var(--edge-subtle); background: var(--surface-1); position: sticky; top: 0; }
+.models-table td { padding: 5px 10px; border-bottom: var(--hairline) solid var(--edge-subtle); vertical-align: middle; }
+.models-table tr:last-child td { border-bottom: 0; }
+.models-table tr.off td.name { color: var(--ink-4); text-decoration: line-through; }
+.models-table td.name { font-family: var(--mono); font-size: var(--fs-sm); white-space: nowrap; }
+.models-table td.provs { display: flex; flex-wrap: wrap; gap: 4px; }
+.models-table td.acts { white-space: nowrap; text-align: right; width: 1%; }
+.models-table td.acts > * { vertical-align: middle; }
+.prov-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: var(--r-pill); border: var(--hairline) solid var(--edge-default); background: var(--surface-1); font-size: var(--fs-sm); color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.prov-chip:hover { background: var(--layer-hover); color: var(--ink-1); }
+.prov-chip.def { border-color: var(--accent); color: var(--ink-1); }
+.models-table .mm-star { opacity: 1; }
+/* unavailable profiles: listed with the reason, not selectable */
+.mm-row.off { cursor: default; opacity: 0.5; }
+.mm-head .err.off { color: var(--ink-3); } /* yellow is for 「需要你」 only (spec §6.4) */
+
+/* redesign phase 3: 智能程度 + 深度编排 at the top, other agents as sections, the chip's dimmer 档位 */
+.mm-chip-suffix { color: var(--ink-4); }
+.mm-intel { flex: none; padding: 0 0 4px; }
+.mm-intel-h { padding: 6px 10px; font-size: var(--fs-meta); line-height: 16px; color: var(--ink-4); }
+/* the levels: a segmented control (.segmented, styles/floating.css) as wide as the menu */
+.mm-seg { margin: 0 4px; }
+.mm-intel-d { padding: 8px 10px 2px; font-size: var(--fs-meta); line-height: 16px; color: var(--ink-3); }
+.menu.mm .mm-ultra { flex: none; align-items: center; gap: 10px; padding: 6px 10px; border-radius: var(--r-row); }
+.menu.mm .mm-ultra > svg { color: var(--ink-3); }
+.mm-ultra-t { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.mm-ultra-t .l { color: var(--ink-1); }
+.mm-ultra-t .d { font-size: var(--fs-sm); color: var(--ink-3); white-space: normal; }
+.mm-group { padding: 8px 10px 0; font-size: var(--fs-meta); font-weight: 600; color: var(--ink-4); }
+.menu.mm .mm-add { width: auto; min-height: 30px; margin: 4px 0 0; padding: 0 10px 0 32px; font-size: var(--fs-sm); color: var(--ink-3); }
+.menu.mm .mm-add:hover { color: var(--ink-1); }
+.menu.mm .toggle.sm, .menu.cm .toggle.sm, .menu.dirmenu .toggle.sm { width: 28px; height: 16px; cursor: inherit; }
+.menu.mm .toggle.sm::after, .menu.cm .toggle.sm::after, .menu.dirmenu .toggle.sm::after { width: 10px; height: 10px; }
+.menu.mm .toggle.sm.on::after, .menu.cm .toggle.sm.on::after, .menu.dirmenu .toggle.sm.on::after { transform: translateX(12px); }
+/* the Claude login in the by-model table: a label, not a button */
+.prov-chip.static { cursor: default; border-style: dashed; }
+.prov-chip.static:hover { background: var(--surface-1); color: var(--ink-2); }
+
+/* the 子代理 chip and its menu (SubagentChip): 「跟主模型一样」 on top, the default switch above the footer */
+.mm-row.mm-same { margin-bottom: 4px; }
+.mm-row.mm-same:hover { background-color: var(--layer-hover); }
+.mm-subdef { flex: none; display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 6px 8px 0; border-top: var(--hairline) solid var(--edge-subtle); font-size: var(--fs-sm); color: var(--ink-2); cursor: pointer; }
+.mm-subdef .grow { flex: 1; min-width: 0; white-space: nowrap; }
+/* `.menu button` (width 100%, padding, hover fill) would stretch the switch across the row */
+.menu .mm-subdef button.toggle { width: 36px; height: 20px; min-height: 0; padding: 0; border-radius: var(--r-pill); }
+.menu .mm-subdef button.toggle:not(.on):hover { background: color-mix(in oklab, var(--fg) 24%, transparent); }
+.menu .mm-subdef button.toggle.on:hover { background: var(--ctl-on); }
+.mm-subdef:has(button:disabled) { cursor: default; color: var(--ink-4); }
+.cb .sub-anchor > .chip > svg { flex: none; color: var(--ink-3); }
+.cb .sub-anchor > .chip.on > svg { color: var(--accent-text); }
+/* nothing picked: 「子代理」 stays whole (the longer chips around it give way) */
+.cb .mm-anchor.sub-anchor.same { flex: none; }
+.cb .sub-anchor .mm-chip-label { max-width: 200px; }
+@container (max-width: 560px) {
+  .cb .sub-anchor .mm-chip-label { display: none; }
+}
+/* the main model menu's last row: the subagents' model, opens the 子代理 menu */
+.mm-subrow { flex: none; display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 7px 8px; border: 0; border-top: var(--hairline) solid var(--edge-subtle); background: none; font: inherit; font-size: var(--fs-sm); color: var(--ink-2); cursor: pointer; text-align: left; border-radius: 0; }
+.mm-subrow:hover, .mm-subrow:focus-visible { background: var(--layer-hover); color: var(--fg-1); }
+.mm-subrow .l { flex: none; }
+.mm-subrow .v { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-4); text-align: right; }
+/* phase 6 §4: the rows' numbers (1–9 pick them with nothing typed), and 强度 › / 快速模式 under 子代理 */
+.mm-num { flex: none; min-width: 16px; padding: 0 4px; border-radius: var(--r-xs); font: 10px/16px var(--mono); color: var(--ink-4); background: var(--layer-hover); text-align: center; }
+.mm-row.active .mm-num { color: var(--ink-2); }
+.mm-subrow + .mm-subrow { margin-top: 0; border-top: 0; }
+.mm-subrow:disabled { cursor: default; opacity: 0.6; }
+.mm-subrow:disabled:hover { background: none; color: var(--ink-2); }
+
+/* 设置 → 模型 · 按供应商: each provider a fold (GitHub issue #4) */
+.fold-sec > summary { display: flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; padding: 4px 4px; border-radius: var(--r-sm); }
+.fold-sec > summary::-webkit-details-marker { display: none; }
+.fold-sec > summary:hover { background: var(--layer-hover); }
+.fold-sec > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.fold-sec > summary h5 { margin: 0; flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
+.fold-sec > summary .fold-chev { color: var(--fg-3); transition: transform var(--dur-fast, 120ms) ease; flex-shrink: 0; }
+.fold-sec[open] > summary .fold-chev { transform: rotate(90deg); }
+.fold-sec > summary .cnt { color: var(--fg-3); font-size: 12px; flex-shrink: 0; }
+.fold-sec[open] > summary { margin-bottom: 4px; }

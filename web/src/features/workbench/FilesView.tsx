@@ -1,0 +1,128 @@
+import { useEffect, useMemo, useState } from 'react';
+import { settledVersion, useScopedSession, useStore } from '@/store';
+import { clsx } from '@/util';
+import { sessionPeer } from '@/features/peers';
+import { EMPTY, TERMS } from '@/ui/terms';
+import { EmptyState } from '@/ui/EmptyState';
+import { Icon } from '@/ui/icons';
+import { FileTree } from './FileTree';
+import { SearchView } from './SearchView';
+import { Artifacts, useArtifacts } from './Artifacts';
+import { useGitStatus } from './git-status';
+import { useRightPanel } from './right-panel';
+import { tr } from '@/i18n';
+import { AllArtifacts } from './AllArtifacts';
+import { RootGroups } from './RootGroups';
+import { projectRoots } from '@/features/paths';
+import { walkTools } from '@/model/conversation';
+import { desktop } from '@/desktop';
+import { keyLabel, SHORTCUTS } from './shortcuts';
+import { openExplorer } from './right-panel';
+import { touchedFiles } from './touched-files';
+import { setFileDrag } from './dnd';
+import { fileMenuProps } from '@/features/files/FileMenu';
+
+/** The last open request (`useRightPanel().explorer.n`) the right panel's 文件 applied (each is applied once). */
+let appliedIntent = 0;
+
+/**
+ * 文件 (redesign phase 2, spec §5.6): the project's file tree and the text search / replace in one tab, switched at
+ * the top (文件 · 搜索), with this conversation's generated files (Write / Artifact) as a group above the tree.
+ * Both halves stay mounted once shown (`hidden`), so the tree's open folders and the search's query / results
+ * survive switching back and forth; the search mounts the first time it is asked for (it focuses its box).
+ * `inDock`: the right panel's own copy, the one the open requests (··· 文件 / 搜索 / 生成的文件) go to.
+ */
+export function FilesView({ visible, inDock }: { visible: boolean; inDock?: boolean }) {
+  const active = useScopedSession();
+  const intent = useRightPanel((s) => s.explorer);
+  const projectRoot = inDock ? intent?.root : undefined;
+  const sessions = useStore((s) => s.sessions);
+  const sid = projectRoot ? null : active?.sessionId ?? null;
+  const cwd = projectRoot ?? active?.cwd ?? '';
+  // a project with extra folders: a group per folder (stage C2)
+  const workspaces = useStore((s) => s.workspaces);
+  // a conversation without a folder: the one picked in the empty state, browsed here only (stage E4)
+  const [browseRoot, setBrowseRoot] = useState('');
+  const roots = useMemo(() => projectRoots(cwd || browseRoot, workspaces), [cwd, browseRoot, workspaces]);
+  const peer = sessionPeer(sid, sessions);
+  const [mode, setMode] = useState<'tree' | 'search'>('tree');
+  const [searched, setSearched] = useState(false);
+  const [showArtifacts, setShowArtifacts] = useState(false);
+  /** 生成的文件 was asked for (··· / the palette): the group shows even when there are none yet */
+  const [askedArtifacts, setAskedArtifacts] = useState(false);
+  const artifacts = useArtifacts(sid);
+  // 本对话的文件 (stage E4): what Claude read or changed here, first time first
+  const conv = useStore((s) => (sid ? s.open[sid]?.conv : undefined));
+  // a whole message, not each frame of a stream (the files come from finished tool calls)
+  const version = useStore((s) => (sid ? settledVersion(s.open[sid]) : undefined));
+  const touched = useMemo(() => (conv ? touchedFiles([...walkTools(conv.items)].filter((x) => x.depth === 0).map((x) => ({ name: x.tool.name, input: x.tool.input }))) : []), [conv, version]);
+  const [showTouched, setShowTouched] = useState(true);
+  const gitStatus = useGitStatus(cwd, visible && mode === 'tree' && !peer);
+
+  useEffect(() => {
+    if (!inDock || !intent || intent.n <= appliedIntent) return;
+    appliedIntent = intent.n;
+    if (intent.mode === 'search') { setMode('search'); setSearched(true); }
+    else setMode('tree');
+    if (intent.mode === 'artifacts') { setShowArtifacts(true); setAskedArtifacts(true); }
+  }, [intent?.n]);
+  // another conversation: its own generated files (an empty group is shown only when it was asked for)
+  const [shownSid, setShownSid] = useState(sid);
+  if (shownSid !== sid) { setShownSid(sid); setAskedArtifacts(false); }
+
+  if (!active && !projectRoot) return <EmptyState e={EMPTY.filesNoChat} />;
+  if (peer) return <div className="empty">{tr('这个对话在机器「{name}」上，它的文件在那台机器上。', { name: peer.name })}</div>;
+  const pick = (m: 'tree' | 'search') => { setMode(m); if (m === 'search') setSearched(true); };
+  const searchKey = keyLabel(SHORTCUTS.find((x) => x.id === 'files.search')!);
+  // 打开文件: the desktop's own file box; a browser has none — go to the search instead
+  const openFile = async () => {
+    const p = desktop?.pickFile ? await desktop.pickFile() : null;
+    if (p) useStore.getState().openTile({ id: `d${Date.now()}`, kind: 'doc', path: p }, 'tab');
+    else if (!desktop?.pickFile) pick('search');
+  };
+  return (
+    <div className="files-view">
+      <div className="fv-head">
+        {projectRoot && <span className="grow" title={projectRoot}>{projectRoot.split(/[\\/]/).filter(Boolean).pop() || projectRoot}</span>}
+        <span className="seg" role="tablist" aria-label={tr('文件或搜索')}>
+          <button role="tab" aria-selected={mode === 'tree'} className={clsx(mode === 'tree' && 'active')} onClick={() => pick('tree')}>{tr('文件')}</button>
+          <button role="tab" aria-selected={mode === 'search'} className={clsx(mode === 'search' && 'active')} onClick={() => pick('search')}>{tr('搜索')}</button>
+        </span>
+      </div>
+      <div className="fv-body" hidden={mode !== 'tree'}>
+        {!projectRoot && <div className={clsx('fv-group fv-touched', showTouched && 'open')}>
+          <button className="fv-group-head" aria-expanded={showTouched} onClick={() => setShowTouched(!showTouched)}>
+            <Icon name={showTouched ? 'chevronDown' : 'chevronRight'} size={12} />
+            <span className="grow">{tr('本对话的文件')}</span>
+            <span className="n">{touched.length}</span>
+          </button>
+          {showTouched && (touched.length
+            ? <div className="fv-touched-list">{touched.map((p) => (
+                <button key={p} className="fv-touched-it" title={p} draggable onDragStart={(e) => setFileDrag(e.dataTransfer, [p])} {...fileMenuProps(p, sid)} onClick={() => useStore.getState().openTile({ id: `d${Date.now()}`, kind: 'doc', path: p }, 'tab')}>
+                  <Icon name="files" size={12} /><span className="grow">{p.split(/[\/]/).pop()}</span>
+                </button>
+              ))}</div>
+            : <EmptyState e={EMPTY.filesSession} action={<>
+                <button className="btn sm" onClick={() => void openFile()}>{tr('打开文件')}</button>
+                <button className="btn sm" onClick={() => openExplorer('search')}>{tr('搜索文件')} <kbd>{searchKey}</kbd></button>
+              </>} />)}
+        </div>}
+        {!projectRoot && (artifacts.length > 0 || askedArtifacts) && (
+          <div className={clsx('fv-group', showArtifacts && 'open')}>
+            <button className="fv-group-head" aria-expanded={showArtifacts} onClick={() => setShowArtifacts(!showArtifacts)}>
+              <Icon name={showArtifacts ? 'chevronDown' : 'chevronRight'} size={12} />
+              <span className="grow">{tr('本对话{artifacts}', { artifacts: TERMS.artifacts })}</span>
+              <span className="n">{artifacts.length}</span>
+            </button>
+            {showArtifacts && (artifacts.length
+              ? <Artifacts sessionId={sid!} compact />
+              : <div className="fv-empty">{tr('还没有生成的文件。Claude 新建的文件（Write / Artifact）之后会出现在这里。')}</div>)}
+          </div>
+        )}
+        {!projectRoot && <AllArtifacts />}
+        {roots.length ? <RootGroups roots={roots}>{(r) => <FileTree key={r} root={r} gitStatus={r === cwd ? gitStatus : undefined} sessionId={sid} />}</RootGroups> : <FileTree root="" onPickRoot={setBrowseRoot} />}
+      </div>
+      {searched && <div className="fv-body" hidden={mode !== 'search'}><RootGroups roots={roots}>{(r) => <SearchView root={r} />}</RootGroups></div>}
+    </div>
+  );
+}

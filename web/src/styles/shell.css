@@ -1,0 +1,328 @@
+/* ---- the window's shell (redesign 2026-11 stage 1; structure round 2 before): the sidebar's top, a page's own column, the page shell ---- */
+
+/* the sidebar column: the conversation list (one box; the section sidebars of the icon rail are gone) */
+.sb-sect { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.sb-sect[hidden] { display: none; }
+
+/* a page's own column (sections/frame.ts `Side`: 运行中's conversations), drawn with the old section sidebar's rows */
+.sect-side { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.sect-top { height: var(--h-head); flex: none; display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-3) 0 var(--sp-4); }
+.sect-title { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink-1); }
+.sect-nav { flex: none; display: flex; flex-direction: column; gap: 1px; padding: 2px var(--sp-2) 6px; }
+.sect-nav .nav { height: 34px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: var(--r-row); color: var(--ink-2); font-size: 14px; text-align: left; width: 100%; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+.sect-nav .nav > svg { flex: none; color: var(--ink-3); }
+.sect-nav .nav .l { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sect-nav .nav:hover { background: var(--layer-hover); color: var(--ink-1); }
+.sect-nav .nav.active { background: var(--layer-selected); color: var(--ink-1); }
+.sect-nav .nav.active > svg { color: var(--ink-1); }
+.sect-nav .nav .n { font-size: var(--fs-meta); color: var(--ink-4); font-variant-numeric: tabular-nums; }
+.sect-nav .nav .n.need { color: var(--warn); }
+.sect-list { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 var(--sp-2) var(--sp-3); }
+
+/* the page shell: the page's (or its family's) name with one line beside it; its × at the end of the row */
+.over-title { min-width: 0; display: flex; align-items: baseline; gap: var(--sp-3); }
+.over-title h2 { flex: none; }
+.over-sub { min-width: 0; color: var(--ink-3); font-size: var(--fs-base); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* one left edge for the whole page — the title, the tabs, the line and the column under them, as on the plan's pages
+   (redesign 2026-11 stage 1). A narrow page's column is 860 at most and starts there too; the head's actions end where
+   it ends (styles.css `.over-head.narrow .over-head-in`). Before, a narrow page was centred in the card: a family's
+   title jumped sideways between a narrow tab (定时任务) and a full one (运行中), and the × of a narrow page lost the room
+   kept for the Windows caption buttons (it now has the head's usual --caption-w there) */
+.over-body.narrow { align-items: flex-start; scrollbar-gutter: stable; }
+.ext-plain { display: flex; flex-direction: column; gap: var(--sp-3); padding-top: var(--sp-2); }
+
+/* ---- 想多深: its own chip next to the model's (spec §3). 深度编排 on: the chip takes the accent ---- */
+.cb .depth-chip.ultra > svg, .cb .depth-chip.ultra .cc-l { color: var(--accent-text); }
+.menu.cm.depth-menu { min-width: 300px; }
+.menu.cm.depth-menu .cm-it.on { background: var(--layer-selected); }
+.menu.cm.depth-menu .cm-it.ultra > .cm-ck { color: var(--accent-text); }
+.menu.cm.depth-menu .depth-note { padding: 6px 10px 4px; font-size: var(--fs-meta); line-height: 1.5; color: var(--ink-4); }
+
+/* ---- pages (spec §4): a hero while there is nothing yet; things to pick as cards, each with its own icon ---- */
+.tint-accent { --tint: var(--accent-text); }
+.tint-ok { --tint: var(--ok); }
+.tint-info { --tint: var(--info); }
+.tint-warn { --tint: var(--warn); }
+.tint-ink { --tint: var(--ink-2); }
+.tile-ic { width: 36px; height: 36px; flex: none; border-radius: var(--r-md); display: inline-flex; align-items: center; justify-content: center; color: var(--tint, var(--ink-2)); background: color-mix(in oklab, var(--tint, var(--ink-2)) 13%, transparent); }
+.page-hero { flex: none; display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--sp-2); padding: var(--sp-8) var(--sp-4) var(--sp-6); }
+.page-hero .hero-ic { width: 56px; height: 56px; margin-bottom: var(--sp-2); border-radius: var(--r-xl); display: inline-flex; align-items: center; justify-content: center; color: var(--tint); background: color-mix(in oklab, var(--tint) 13%, transparent); }
+.page-hero h3 { margin: 0; font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: 0.01em; color: var(--ink-1); text-wrap: balance; }
+.page-hero p { margin: 0 0 var(--sp-3); max-width: 34em; color: var(--ink-3); font-size: var(--fs-body); line-height: 1.6; text-wrap: pretty; }
+.page-hero .btn.primary { height: 34px; padding: 0 16px; gap: 6px; display: inline-flex; align-items: center; }
+
+.tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--sp-3); padding: var(--sp-2) 0 var(--sp-4); }
+.tpl-card { min-width: 0; display: flex; align-items: flex-start; gap: var(--sp-3); padding: 14px var(--sp-4); text-align: left; border-radius: var(--r-lg); background: var(--fill-subtle); box-shadow: inset 0 0 0 1px transparent; transition: background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-instant) var(--ease-out); }
+.tpl-card:hover { background: var(--layer-hover); box-shadow: inset 0 0 0 var(--hairline) var(--edge-default); }
+.tpl-card:active { transform: scale(0.985); }
+.tpl-tx { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.tpl-n { font-size: var(--fs-body); font-weight: 600; color: var(--ink-1); }
+.tpl-d { color: var(--ink-3); font-size: var(--fs-base); line-height: 1.5; }
+.tpl-when { margin-top: 5px; align-self: flex-start; padding: 1px 8px; border-radius: var(--r-pill); background: var(--layer-selected); color: var(--ink-3); font-size: var(--fs-meta); font-variant-numeric: tabular-nums; }
+
+/* 定时任务 on the page: nothing yet → no bar above the hero; the tasks themselves are cards with their actions at hand */
+.over-body .sched-view.page.blank .sv-bar { display: none; }
+.over-body .sched-view.page .sv-bar { border-bottom: 0; }
+.over-body .sched-view.page .sv-bar .link { display: inline-flex; align-items: center; gap: 5px; }
+.over-body .sched-view.page .sv-templates { border-top: 0; margin-top: var(--sp-3); }
+.over-body .sched-view.page.blank .sv-templates { margin-top: 0; }
+.over-body .sched-view.page .sv-h { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) 0; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-3); }
+.over-body .sched-view.page .sv-h .grow { flex: 1 1 auto; }
+.over-body .sched-view.page :is(.sv-h, .page-hero) .link { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); font-size: var(--fs-base); font-weight: 400; }
+.over-body .sched-view.page :is(.sv-h, .page-hero) .link:hover { color: var(--ink-1); }
+.over-body .sched-view.page .row.sched { padding: 12px var(--sp-4); margin-bottom: var(--sp-2); border-radius: var(--r-lg); background: var(--fill-subtle); border: 0; gap: var(--sp-3); }
+.over-body .sched-view.page .row.sched:hover { background: var(--layer-hover); }
+.over-body .sched-view.page .sched-form { border: 0; border-radius: var(--r-lg); background: var(--fill-subtle); margin-bottom: var(--sp-3); padding: var(--sp-4); }
+/* a phone's task (redesign 2026-11, problem 12 of the plan's phone table): the name on a line of its own (two at most),
+   when it runs under it, the last run under that; the switch and the actions behind ⋯ (SchedulesView PhoneScheduleRow) */
+.row.sched.phone { align-items: flex-start; gap: var(--sp-2); padding: 10px 2px 10px 14px; }
+.row.sched.phone .sched-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.row.sched.phone .sched-name { color: var(--ink-1); font-size: var(--fs-body); line-height: 1.4; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.row.sched.phone .sched-when { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--ink-3); font-size: var(--fs-sm); }
+.row.sched.phone .sched-when .badge { margin: 0; }
+.row.sched.phone .sub { font-size: var(--fs-sm); white-space: normal; }
+.row.sched.phone.off .sched-name { color: var(--ink-3); }
+.row.sched.phone .sched-more { flex: none; position: relative; display: inline-flex; margin-top: -4px; }
+.row.sched.phone .sched-more .icon-btn { width: 44px; height: 44px; color: var(--ink-2); }
+.over-body .sched-view.page .row.sched.phone { padding: 10px 2px 10px 14px; gap: var(--sp-2); }
+.menu.sched-menu { min-width: 220px; }
+.menu.sched-menu .toggle.sm { margin-left: auto; flex: none; }
+
+/* ---- 连接器: what is connected, then a directory (spec §4) — a mark, a name, one line, one 「添加」 ---- */
+.cx { display: flex; flex-direction: column; gap: var(--sp-5); padding: var(--sp-3) 0 var(--sp-6); }
+.cx-bar { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.cx-search { flex: 1 1 280px; min-width: 0; height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: var(--r-pill); background: var(--fill-subtle); color: var(--ink-3); transition: box-shadow var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+.cx-search:focus-within { background: var(--surface-0); box-shadow: 0 0 0 2px var(--focus-ring); }
+.cx-search input { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; background: none; color: var(--ink-1); font-size: var(--fs-body); outline: none; }
+.cx-search input:focus-visible { outline: none; }
+.cx-scope { flex: none; display: inline-flex; align-items: center; gap: 8px; color: var(--ink-3); font-size: var(--fs-sm); }
+.cx-scope select.field { width: auto; max-width: 260px; height: 32px; }
+.cx-sec { display: flex; flex-direction: column; gap: var(--sp-2); }
+.cx-h { display: flex; align-items: center; gap: var(--sp-2); min-height: 28px; }
+.cx-h h3 { margin: 0; font-size: var(--fs-body); font-weight: 600; color: var(--ink-1); }
+.cx-h .n { color: var(--ink-4); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.cx-h .grow, .cx-foot .grow { flex: 1 1 auto; }
+.cx-h .link, .cx-foot .link { color: var(--ink-2); font-size: var(--fs-sm); }
+.cx-h .link:hover, .cx-foot .link:hover { color: var(--ink-1); }
+.cx-h .cx-seg { width: 264px; flex: 0 1 auto; }
+.cx-cats { display: flex; flex-wrap: wrap; gap: 2px; margin: 0 0 var(--sp-1) -12px; }
+.cx-cats .ht { height: 30px; padding: 0 12px; border-radius: var(--r-pill); font-size: var(--fs-sm); color: var(--ink-3); transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+.cx-cats .ht:hover { color: var(--ink-1); background: var(--layer-hover); }
+.cx-cats .ht.on { color: var(--ink-1); background: var(--layer-selected); }
+.cx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); column-gap: var(--sp-5); row-gap: 2px; }
+.cx-grid.one { grid-template-columns: minmax(0, 1fr); }
+.cx-row { min-width: 0; min-height: 60px; display: flex; align-items: center; gap: var(--sp-3); padding: 10px 10px 10px 12px; margin: 0 -12px; border-radius: var(--r-lg); transition: background-color var(--dur-fast) var(--ease-out); }
+.cx-row:hover { background: var(--fill-subtle); }
+.cx-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cx-n { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--fs-body); font-weight: 600; color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cx-d { color: var(--ink-3); font-size: var(--fs-base); line-height: 1.45; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-need { flex: none; padding: 0 7px; border-radius: var(--r-pill); background: var(--layer-selected); color: var(--ink-3); font-size: var(--fs-micro); font-weight: 400; line-height: 18px; }
+.cx-add, .cx-added, .cx-rm { flex: none; width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+.cx-add { color: var(--ink-2); box-shadow: inset 0 0 0 var(--hairline) var(--edge-default); transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-instant) var(--ease-out); }
+.cx-row:hover .cx-add, .cx-add:focus-visible { background: var(--primary); color: var(--primary-fg); box-shadow: none; }
+.cx-add:active { transform: scale(0.92); }
+.cx-added { color: var(--ok); }
+.cx-rm { color: var(--ink-4); opacity: 0; transition: opacity var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+.cx-row:hover .cx-rm, .cx-rm:focus-visible { opacity: 1; }
+.cx-rm:hover { color: var(--err); background: var(--layer-hover); }
+.cx-rm[data-act="edit"]:hover { color: var(--ink-1); }
+@media (hover: none) { .cx-rm { opacity: 1; } }
+.mcp-edit { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 64px); overflow: auto; }
+.mcp-edit-row { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
+.mcp-edit-l { font-size: 12px; color: var(--ink-3); }
+.mcp-edit-pairs { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; align-items: flex-start; }
+.mcp-edit-pair { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; gap: 6px; width: 100%; align-items: center; }
+.cx-st { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--ink-3); font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-4); }
+.cx-st.ok .cx-dot { background: var(--ok); }
+.cx-st.warn { color: var(--warn); }
+.cx-st.warn .cx-dot { background: var(--warn); }
+.cx-st.err { color: var(--err); }
+.cx-st.err .cx-dot { background: var(--err); }
+.cx-err { display: flex; align-items: center; gap: 8px; color: var(--ink-3); font-size: var(--fs-sm); }
+.cx-none { padding: var(--sp-4) 0; color: var(--ink-3); font-size: var(--fs-base); }
+.cx-foot { display: flex; align-items: center; gap: var(--sp-3); padding-top: var(--sp-3); border-top: var(--hairline) solid var(--edge-subtle); }
+.cx-foot .btn { display: inline-flex; align-items: center; gap: 6px; }
+.cx-hint { color: var(--ink-3); font-size: var(--fs-sm); }
+.tile-ic.brand { color: var(--tint); }
+
+/* Skills / 插件 on the 扩展 page share the directory's rows; their own bits */
+.cx-new { flex: none; height: 32px; display: inline-flex; align-items: center; gap: 6px; }
+.cx-acts { flex: none; display: inline-flex; align-items: center; gap: 2px; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+.cx-row:hover .cx-acts, .cx-acts:focus-within { opacity: 1; }
+@media (hover: none) { .cx-acts { opacity: 1; } }
+.cx-acts .icon-btn { color: var(--ink-3); }
+.cx-acts .icon-btn:hover { color: var(--ink-1); }
+.cx-acts .cx-del:hover { color: var(--err); }
+.cx-ver { flex: none; color: var(--ink-4); font-size: var(--fs-meta); font-weight: 400; }
+.cx-row.off .cx-n, .cx-row.off .tile-ic { opacity: 0.55; }
+.cx-row .toggle { flex: none; }
+.cx-form { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.cx-form .field { height: 36px; }
+.cx-form input.field { flex: 1 1 320px; min-width: 0; }
+.cx-form select.field { width: auto; flex: none; }
+.cx-form .btn { height: 36px; padding: 0 16px; flex: none; }
+.cx .cx-hint { color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.5; }
+/* 连接器's JSON form (用配置手动添加…, the old settings MCP page's 更多选项) */
+.cx-json .section { padding: 0; }
+.cx-json .section h5 { margin: 0 0 var(--sp-2); font-size: var(--fs-body); font-weight: 600; color: var(--ink-1); }
+.cx-json textarea.code { width: 100%; }
+/* Artifact 类型 with none yet (redesign 2026-11 stage 2: a placeholder until open-artifact is wired in) */
+.cx-empty { align-items: flex-start; gap: var(--sp-3); padding: var(--sp-6) 0 var(--sp-4); max-width: 620px; }
+.cx-empty p { margin: 0; color: var(--ink-2); font-size: var(--fs-base); line-height: 1.6; }
+.cx-empty .cx-empty-line { color: var(--ink-1); font-size: var(--fs-body); }
+.cx-empty .cx-path { padding: 6px 10px; border-radius: var(--r-md); background: var(--fill-subtle); font-size: var(--fs-sm); color: var(--ink-1); }
+.cx-empty-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.cx-empty-acts .btn, .cx-bar > .btn { display: inline-flex; align-items: center; gap: 6px; }
+.cx-d.mono { font-size: var(--fs-sm); color: var(--ink-4); }
+
+/* ---- the right panel's fifth fixed tab 浏览器 (spec §4) ---- */
+/* no room for five names (tab-row.ts `fixedShort`): only the tab in front keeps its name, the others are their icons */
+.dock.simple:not(.min) .dock-tabs .dock-fixed.short .tab.fixed:not(.active) { position: relative; width: 30px; padding: 0; justify-content: center; }
+.dock.simple:not(.min) .dock-tabs .dock-fixed.short .tab.fixed:not(.active) :is(.t, .n) { display: none; }
+.dock.simple:not(.min) .dock-tabs .dock-fixed.short .tab.fixed:not(.active) .ic { display: inline-flex; color: inherit; }
+.dock.simple:not(.min) .dock-tabs .dock-fixed.short .tab.fixed:not(.active):hover { color: var(--ink-1); }
+/* …and 审阅 with files to look at says so with a dot instead of its number */
+.dock.simple:not(.min) .dock-tabs .dock-fixed.short .tab.fixed.has-n:not(.active)::after { content: ''; position: absolute; top: 5px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+/* the browser's pages stay laid out while another tab of the right panel is in front: an Agent may be at work in one,
+   and a page with no size can be neither read by position nor drawn. Not shown, not reachable. */
+.dock-panel[data-panel='browser'] { overflow: hidden; }
+.dock-panel[data-panel='browser'][hidden] { display: flex; visibility: hidden; pointer-events: none; }
+
+/* a capability that cannot be turned on from here (+ menu): its reason under its name, in full, and no switch */
+.menu.cm .cm-it.na { cursor: default; align-items: flex-start; }
+.menu.cm .cm-it.na .cm-l, .menu.cm .cm-it.na .cm-ic { opacity: 0.6; }
+.menu.cm .cm-it.na .cm-d { white-space: normal; overflow: visible; line-height: 1.45; }
+.menu.cm .cm-na { flex: none; align-self: flex-start; margin-top: 1px; padding: 0 7px; border-radius: var(--r-pill); background: var(--layer-selected); color: var(--ink-3); font-size: var(--fs-micro); line-height: 18px; white-space: nowrap; }
+
+/* ← → in the sidebar's top row (the official title bar's back / forward) */
+.sb-top .sb-nav-arrows { display: inline-flex; gap: 2px; }
+.sb-top .sb-nav-arrows .icon-btn { width: 26px; height: 26px; }
+.sb-top .sb-nav-arrows .icon-btn:disabled { opacity: 0.35; cursor: default; background: none; }
+/* the brand mark's menu in a browser: our own menu with headings */
+.menu.app-menu { min-width: 240px; }
+
+/* ==== redesign 2026-11 stage 1: one column of navigation (no icon rail) ==== */
+
+/* the sidebar's top row: the brand mark (the application menu) · the sidebar's switch · ← → */
+.app:not(.mobile) .sb-top { padding-left: 13px; gap: 2px; }
+.sb-top .grow { flex: 1 1 auto; }
+.sb-brand-anchor { position: relative; display: inline-flex; }
+.sb-brand { height: 30px; display: inline-flex; align-items: center; gap: 4px; padding: 0 6px 0 5px; border-radius: var(--r-md); color: var(--ink-3); transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+.sb-brand:hover, .sb-brand.on { background: var(--layer-hover); color: var(--ink-1); }
+.sb-brand > svg:first-child { flex: none; }
+.sb-brand .chev { opacity: 0.6; }
+.sb-top .sb-collapse { color: var(--ink-3); }
+.sb-top .sb-collapse:hover { color: var(--ink-1); }
+
+/* the five entries: the page in front is a selected row; 自动化 carries what waits for you */
+.sb-nav .nav.on > svg { color: var(--ink-1); }
+.sb-nav .nav .cnt { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent-text); font-size: 11px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* a phone's drawer: a search box under the name (the palette) */
+.sb-search { flex: none; display: flex; align-items: center; gap: 10px; height: 44px; margin: 2px var(--sp-3) 6px; padding: 0 14px; border-radius: var(--r-lg); background: var(--fill-subtle); color: var(--ink-3); font-size: 16px; text-align: left; }
+.sb-search:hover, .sb-search:active { background: var(--layer-hover); }
+.sb-search .ph { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* the account row: the avatar wears the ring of the quota window closest to its limit */
+.sb-account .avatar-ring { position: relative; flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink-3); }
+.sb-account .avatar-ring.hot { color: var(--warn); }
+.sb-account .avatar-ring.crit { color: var(--err); }
+.sb-account .avatar-ring .ring { position: absolute; inset: 0; }
+.sb-account .avatar-ring .avatar { width: 28px; height: 28px; }
+.sb-account .sb-gear { flex: none; color: var(--ink-3); }
+.sb-account .sb-gear:hover { color: var(--ink-1); }
+
+/* the account menu: a value at the end of a row (its three › rows fly out: sidebar.css, stage 3) */
+.menu.sb-acct-menu button .grow { flex: 1 1 auto; min-width: 0; }
+.menu.sb-acct-menu button .v { margin-left: auto; padding-left: 8px; display: inline-flex; align-items: center; gap: 3px; font-size: 12px; color: var(--ink-4); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.menu.sb-acct-menu button .v > svg { color: var(--ink-4); }
+
+/* 自动化's five tabs over each of its pages (features/automation/family.tsx) */
+.fam-tabs { flex: none; display: flex; align-items: center; gap: 2px; min-height: 36px; padding: 0 var(--sp-5); overflow-x: auto; scrollbar-width: none; }
+.fam-tabs::-webkit-scrollbar { display: none; }
+.fam-tabs .ft { flex: none; height: 30px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--r-pill); font-size: var(--fs-sm); color: var(--ink-3); white-space: nowrap; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+.fam-tabs .ft:first-child { margin-left: -12px; }
+.fam-tabs .ft:hover { color: var(--ink-1); background: var(--layer-hover); }
+.fam-tabs .ft.on { color: var(--ink-1); background: var(--layer-selected); }
+.fam-tabs .ft > svg { flex: none; }
+.fam-tabs .ft .n { font-size: var(--fs-meta); color: var(--ink-4); font-weight: 400; font-variant-numeric: tabular-nums; }
+.fam-tabs .ft .n.need { color: var(--warn); }
+.over-desc.fam-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* a family page's own column at its left (运行中: the conversations with background work, their finished runs) */
+.over-cols { flex: 1 1 auto; min-height: 0; display: flex; }
+.over-side { flex: none; width: 240px; min-height: 0; display: flex; flex-direction: column; padding-top: var(--sp-2); border-right: var(--hairline) solid var(--edge-subtle); }
+.over-side .sect-top { display: none; }
+.over-main { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+/* the Artifacts page (a first, simple version): one card per file */
+.arts-body { padding: var(--sp-3) var(--sp-5) var(--sp-6); }
+.arts-loading { padding: var(--sp-6) 0; color: var(--ink-3); text-align: center; }
+.arts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--sp-3); align-content: start; }
+.arts-card { min-width: 0; display: flex; flex-direction: column; border-radius: var(--r-lg); background: var(--surface-0); box-shadow: var(--elev-1); overflow: hidden; transition: box-shadow var(--dur-fast) var(--ease-out); }
+.arts-card:hover { box-shadow: var(--elev-2); }
+.arts-open { min-width: 0; display: flex; flex-direction: column; align-items: stretch; text-align: left; }
+.arts-th { position: relative; height: 112px; display: flex; align-items: center; justify-content: center; color: var(--tint, var(--ink-3)); background: color-mix(in oklab, var(--tint, var(--ink-3)) 9%, transparent); border-bottom: var(--hairline) solid var(--edge-subtle); }
+.arts-th .x { position: absolute; right: 10px; bottom: 8px; padding: 0 6px; border-radius: var(--r-xs); background: var(--surface-0); color: var(--ink-3); font: 600 10.5px/18px var(--mono); letter-spacing: 0.02em; }
+.arts-card.k-page { --tint: var(--info); }
+.arts-card.k-doc, .arts-card.k-pdf { --tint: var(--ink-2); }
+.arts-card.k-image { --tint: var(--accent-text); }
+.arts-card.k-data { --tint: var(--ok); }
+.arts-tx { min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 2px; }
+.arts-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-base); font-weight: 600; color: var(--ink-1); }
+.arts-d { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-meta); color: var(--ink-4); }
+.arts-foot { display: flex; align-items: center; gap: 4px; padding: 2px 6px 6px 12px; }
+.arts-from { flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 5px; color: var(--ink-3); font-size: var(--fs-meta); text-align: left; }
+.arts-from > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arts-from:hover { color: var(--ink-1); }
+.arts-share { flex: none; color: var(--ink-4); }
+.arts-share:hover { color: var(--ink-1); }
+.arts-published { display: inline-flex; align-items: center; gap: 6px; }
+
+/* 设置 › 模型 (stage 1): the model hub is one click away; stage 2 makes these pages and the hub one */
+.sp-hub-link { display: flex; align-items: center; gap: var(--sp-3); margin: -10px 0 22px; padding: 10px 10px 10px 14px; border-radius: var(--r-lg); background: var(--fill-subtle); color: var(--ink-2); font-size: var(--fs-base); line-height: 1.5; }
+.sp-hub-link > svg { flex: none; color: var(--ink-3); }
+.sp-hub-link .t { flex: 1 1 auto; min-width: 0; }
+.sp-hub-link .btn { flex: none; white-space: nowrap; }
+.app.mobile .sp-hub-link .btn { min-height: 44px; padding: 0 14px; }
+
+/* ---- a phone (redesign 2026-11 stage 1 · the mobile check in ui-smoke): what can be tapped is 44 × 44 ---- */
+.app.mobile .sb-top .icon-btn, .app.mobile .sb-account .sb-gear { width: 44px; height: 44px; }
+.app.mobile .sb-account .acct { min-height: 48px; }
+.app.mobile .sb-nav .nav .cnt { min-width: 20px; height: 20px; border-radius: 10px; font-size: 12px; }
+.app.mobile .sb-row .more { width: 44px; height: 44px; margin-left: -8px; margin-right: -4px; }
+.app.mobile .sb-row .st.stat { font-size: 12px; } /* a phone: no text under 12px (the +6 −1 is 11px on a desktop) */
+.app.mobile .sb-sec-h { height: 44px; }
+.app.mobile .sb-sec-h .icon-btn.xs, .app.mobile .sb-group-head .icon-btn.xs { width: 44px; height: 44px; }
+.app.mobile .over-head { height: calc(var(--h-head) + 4px); }
+.app.mobile .over-head .icon-btn { width: 44px; height: 44px; }
+.app.mobile .over-head .btn { min-height: 44px; min-width: 44px; padding: 0 14px; justify-content: center; }
+/* a page's head on a phone: the name, the actions and × — its line beside the name has no room there (the family's
+   line is under the tabs), an action keeps its label on one line, and Artifacts' 已发布的文件 is just its icon */
+.app.mobile .over-head .over-sub { display: none; }
+.app.mobile .over-head .btn { white-space: nowrap; }
+.app.mobile .over-head .arts-published { width: 44px; padding: 0; justify-content: center; }
+/* 运行中's 在跑 / 跑过的 (background-history.css): the pill keeps its size, each half reaches 44px tall with an invisible
+   ring (phone.css' way); the head row is taller than that, so the ring stays inside it */
+.app.mobile .over-head .bg-views button { position: relative; }
+.app.mobile .over-head .bg-views button::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }
+.app.mobile .arts-published .l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.app.mobile .fam-tabs, .app.mobile .over-tabs { min-height: 48px; margin-bottom: 4px; padding: 0 var(--sp-3); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+/* (the 4px under the row: a 34px icon button right below it reaches 44 with an invisible ring — phone.css — which must
+   not climb onto the tabs: the phone check found the Bot page's ＋ there) */
+.app.mobile .over-tabs::-webkit-scrollbar { display: none; }
+.app.mobile .fam-tabs .ft, .app.mobile .over-tabs .ht { height: 44px; padding: 0 14px; font-size: var(--fs-base); }
+.app.mobile .fam-tabs .ft:first-child, .app.mobile .over-tabs .ht:first-child { margin-left: 0; }
+.app.mobile .over-tabs .ht { flex: none; }
+/* 连接器's categories: one row that scrolls sideways, not two (spec #phone 问题 13), each a 44px target */
+.app.mobile .cx-cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--sp-3)) var(--sp-1); padding: 0 var(--sp-3); }
+.app.mobile .cx-cats::-webkit-scrollbar { display: none; }
+.app.mobile .cx-cats .ht { flex: none; height: 44px; padding: 0 14px; white-space: nowrap; }
+.app.mobile .arts-body { padding: var(--sp-3) var(--sp-3) var(--sp-6); }
+.app.mobile .arts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+.app.mobile .arts-th { height: 96px; }
+.app.mobile .arts-foot { padding: 0 0 0 12px; }
+.app.mobile .arts-from { min-height: 44px; }
+.app.mobile .arts-share { width: 44px; height: 44px; }
+/* a phone's text boxes are 16px: iOS zooms the page into anything smaller (the page may zoom again: no maximum-scale) */
+.app.mobile :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']), textarea, select) { font-size: 16px; }

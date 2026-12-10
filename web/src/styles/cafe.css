@@ -1,0 +1,14 @@
+/* 角色库 (the character library dialog; the 后台 · 办公室 itself is office.css) */
+.cafe-lib { width: min(760px, calc(100vw - 32px)); max-height: min(640px, calc(100vh - 64px)); display: flex; flex-direction: column; }
+.cafe-lib-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 8px; }
+.cafe-lib-head h3 { margin: 0; flex: 1 1 auto; font-size: var(--fs-lg); }
+.cafe-lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 8px 16px 16px; overflow: auto; }
+.cafe-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 10px 10px; border-radius: var(--r-lg); background: var(--fill-subtle); position: relative; }
+.cafe-card canvas { width: 104px; height: 104px; image-rendering: pixelated; background: #1b1a22; border-radius: var(--r-md); }
+.cafe-card .n { font-weight: 600; color: var(--ink-1); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cafe-card .who { font-size: var(--fs-micro); color: var(--ink-3); text-align: center; min-height: 1.4em; }
+.cafe-card .tag { position: absolute; top: 8px; left: 8px; font-size: var(--fs-micro); padding: 1px 6px; border-radius: var(--r-pill); background: var(--layer-selected); color: var(--ink-2); }
+.cafe-card .acts { display: flex; gap: 4px; }
+.cafe-assign { display: flex; flex-direction: column; gap: 6px; padding: 10px; min-width: 240px; }
+.cafe-assign .row { display: flex; gap: 6px; align-items: center; }
+.cafe-assign input { flex: 1 1 auto; min-width: 0; }

@@ -1,0 +1,52 @@
+{
+  "name": "@claude-web/web",
+  "private": true,
+  "version": "0.5.19",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && npm run build:opening && npm run build:shell",
+    "build:opening": "vite build -c vite.opening.config.ts",
+    "build:shell": "vite build -c vite.shell.config.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "diff": "^9.0.0",
+    "hast-util-to-jsx-runtime": "^2.3.6",
+    "highlight.js": "^11.12.0",
+    "jsqr": "^1.4.0",
+    "katex": "^0.18.5",
+    "lowlight": "^3.3.0",
+    "mermaid": "^11.17.2",
+    "monaco-editor": "^0.56.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-markdown": "^10.1.0",
+    "rehype-highlight": "^7.0.2",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "three": "^0.187.0",
+    "zustand": "^5.0.15"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource/noto-serif-sc": "^5.3.0",
+    "@types/diff": "^7.0.2",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.5",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "lucide-static": "^1.54.0",
+    "simple-icons": "^16.32.0",
+    "subset-font": "^2.9.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.2.2",
+    "vitest": "^4.1.11"
+  }
+}
