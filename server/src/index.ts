@@ -247,7 +247,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   let fedHealth: ((nonce: string | null, authed: boolean) => object) | null = null;
   /** Main token (desktop / CLI) or a paired device token (query ?token= or cookie cw_token). */
   const authOk = (req: http.IncomingMessage, url: URL): boolean => {
-    const presented = url.searchParams.get('token') ?? cookieToken(req.headers.cookie);
+    const presented = req.headers.authorization?.replace(/^Bearer /, '') ?? url.searchParams.get('token') ?? cookieToken(req.headers.cookie);
     const viaRemote = !!(req.socket as any).cwRemote;
     if (!token && !viaRemote) return true; // local browser mode without a token: trust loopback
     if (token && presented === token) return true;
@@ -288,6 +288,12 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   setInterval(() => void publish.retryPendingRevokes().catch(() => {}), 5 * 60_000).unref();
   const handler = (req: http.IncomingMessage, res: http.ServerResponse) => {
     const url = requestUrl(req, HOST);
+    if (url.pathname === '/api/auth' && req.method === 'GET') {
+      const ok = authOk(req, url);
+      res.writeHead(ok ? 200 : 401, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ ok }));
+      return;
+    }
     if (publish.handle(req, res, url)) return;
     // model gateway: its own key auth, loopback only (404 on the LAN listener)
     if (gateway?.handle(req, res, url)) return;

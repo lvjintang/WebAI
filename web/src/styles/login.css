@@ -1,0 +1,7 @@
+.login-page { height: 100dvh; overflow: auto; display: grid; place-items: center; padding: 24px; background: var(--surface-1); color: var(--ink-1); }
+.login-card { display: flex; flex-direction: column; gap: 16px; width: min(100%, 380px); padding: 32px; border: 1px solid var(--edge-default); border-radius: var(--r-card); background: var(--surface-0); box-shadow: var(--elev-1); }
+.login-card h1 { margin: 0; font-size: 24px; }
+.login-card p { margin: 0; line-height: 1.6; }
+.login-card .field { width: 100%; box-sizing: border-box; }
+.login-card .btn { justify-content: center; min-height: 40px; }
+.login-error { color: var(--err); }

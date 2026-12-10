@@ -31,3 +31,5 @@
 - 界面：`settings/CodexLoginDialog.tsx`（`openCodexLogin()`，App 里挂一次 `CodexLoginHost`）；入口 = 设置 → CLI Agent 的 Codex「登录」，
   和模型菜单里 Codex 那一节标题右边的「登录 / 换账号」（只在 Codex 用自己的登录时出现）。
 - 真机：本机 Codex 0.163 读到 `plan: free`（所以 `model/list` 只有三个），`login/start` 回 auth.openai.com 的地址，cancel 正常。
+
+- 2026-12-11：左下角账号行在 `settings['agent.selected'] === 'codex'` 时读取 Codex 的账号，而非 Claude 的 `auth`。`settings/codex-account.ts` 共享账号状态；登录弹窗读取、登录成功、退出时发布更新，侧栏在连接、窗口聚焦和打开账号菜单时重新读取。并发读取复用，登录前开始的旧读取不能覆盖登录后的结果。Codex 不显示 Claude 的额度环和登录 / 退出操作，账号菜单改为打开 Codex 登录窗口。

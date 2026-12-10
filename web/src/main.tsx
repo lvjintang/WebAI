@@ -56,5 +56,5 @@ if ((window as any).desktop) document.documentElement.classList.add('desktop');
 // A failed load leaves the interface Chinese rather than blank.
 void loadEnglish()
   .catch(() => { /* English texts missing: the Chinese source text is shown */ })
-  .then(() => import('./boot'))
-  .then((m) => m.boot());
+  .then(() => import('./login'))
+  .then((m) => m.enterApp());

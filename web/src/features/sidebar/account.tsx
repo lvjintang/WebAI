@@ -21,6 +21,8 @@ import { ProcessGlyph } from '@/themes/ProcessGlyph';
 import { dlg } from '@/ui/dialog';
 import { loginInTerminal } from '@/features/providers/ConnectModel';
 import { tunnelHost } from '@/ws/tunnel';
+import { openCodexLogin } from '@/features/settings/CodexLoginDialog';
+import { codexSidebarAuth, refreshCodexAccount, useCodexAccount } from '@/features/settings/codex-account';
 
 /** The project's pages: 帮助与反馈 opens them in the browser. */
 const REPO = 'https://github.com/ypyik0669/claude-web';
@@ -47,9 +49,9 @@ function loadToday(): Promise<Today> {
 }
 
 /** The avatar inside a ring that fills with the quota window closest to its limit (the rail's, now the row's). */
-function Avatar({ initial, signedIn, connected, expired }: { initial: string; signedIn: boolean; connected: boolean; expired: boolean }) {
+function Avatar({ initial, signedIn, connected, expired, claude = true }: { initial: string; signedIn: boolean; connected: boolean; expired: boolean; claude?: boolean }) {
   const limits = useStore((s) => s.limits);
-  const worst = worstWindow(limits);
+  const worst = claude ? worstWindow(limits) : null;
   const percent = worst ? worst.percent : null;
   const r = 16, c = 2 * Math.PI * r;
   const tone = percent === null ? '' : percent >= 90 ? 'crit' : percent >= 70 ? 'hot' : '';
@@ -79,25 +81,36 @@ function Avatar({ initial, signedIn, connected, expired }: { initial: string; si
  * welcome page's 重新检查 / focus re-check, onboarding, settings); the menu is the sidebar's one menu.
  */
 export function AccountRow({ open, setOpen }: { open: boolean; setOpen(v: boolean): void }) {
-  const auth = useStore((s) => s.auth);
+  const claudeAuth = useStore((s) => s.auth);
+  const selected = useStore((s) => s.settings['agent.selected']);
+  const codex = selected === 'codex';
+  const account = useCodexAccount((s) => s.account);
+  const auth: AccountAuth | null = codex ? codexSidebarAuth(account) : claudeAuth;
   const providers = useStore((s) => s.providers.length);
   const connected = useStore((s) => s.connected);
-  const who = accountName(auth, providers);
+  useEffect(() => {
+    if (!codex || !connected) return;
+    const refresh = () => { void refreshCodexAccount().catch(() => {}); };
+    refresh();
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [codex, connected, open]);
+  const who = accountName(auth, codex ? 0 : providers);
   const id = (x: AccountId) => x;
   const settings = () => { useStore.getState().openSettings(); closeDrawer(); };
   return (
     <div className="sb-foot sb-account">
       <button className={clsx('acct', open && 'on')} data-id={id('account')} aria-haspopup="menu" aria-expanded={open} title={auth?.email ?? who.name} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}>
-        <Avatar initial={who.initial} signedIn={who.signedIn} connected={connected} expired={!!auth?.expired && !auth.relay} />
+        <Avatar initial={who.initial} signedIn={who.signedIn} connected={connected} expired={!!auth?.expired && !auth.relay} claude={!codex} />
         <span className="who">
           <span className="nm">{who.name}</span>
-          <span className="sub">{connected ? <UsageRing tip={false} ring={false} fallbackPlan={auth?.subscriptionType} /> : <span className="conn-off"><ProcessGlyph process="connect" /> {tr('连接断开，正在重连…')}</span>}</span>
+          <span className="sub">{connected ? codex ? ['Codex', account ? account.signedIn ? account.apiKey ? tr('用 API Key 登录') : planLabel(account.plan) || tr('已登录') : tr('未登录') : tr('正在检查登录…')].join(' · ') : <UsageRing tip={false} ring={false} fallbackPlan={auth?.subscriptionType} /> : <span className="conn-off"><ProcessGlyph process="connect" /> {tr('连接断开，正在重连…')}</span>}</span>
         </span>
       </button>
       <button className="icon-btn sb-gear" data-id={id('settings')} title={tr('设置 ({modKey}+,)', { modKey })} aria-label={tr('设置')} onClick={settings}>
         <Icon name="settings" size={16} />
       </button>
-      {open && <AccountMenu auth={auth} name={who.name} onClose={() => setOpen(false)} />}
+      {open && <AccountMenu auth={auth} name={who.name} codex={codex} onClose={() => setOpen(false)} />}
     </div>
   );
 }
@@ -122,8 +135,9 @@ async function logoutClaude() {
  * and the sidebar's 搜索 have them. The three › rows fly out to the right (stage 3, `SubMenu`); on a phone they are
  * pushed inside the same sheet.
  */
-export function AccountMenu({ auth, name, onClose }: { auth: AccountAuth | null; name: string; onClose: () => void }) {
-  const limits = useStore((s) => s.limits);
+export function AccountMenu({ auth, name, codex = false, onClose }: { auth: AccountAuth | null; name: string; codex?: boolean; onClose: () => void }) {
+  const claudeLimits = useStore((s) => s.limits);
+  const limits = codex ? null : claudeLimits;
   const mobile = useStore((s) => s.mobile);
   const lang = useStore((s) => (s.settings['ui.language'] as string | undefined) ?? 'auto');
   const theme = useStore((s) => themeChoice(s.settings['ui.theme']));
@@ -144,7 +158,7 @@ export function AccountMenu({ auth, name, onClose }: { auth: AccountAuth | null;
     <Menu onClose={onClose} className="sb-acct-menu" align="left" prefer="up" label={tr('账号')}>
       <div className="acct-head">
         <div className="nm">{name}</div>
-        <div className="sub">{[auth?.email, plan].filter(Boolean).join(' · ') || (auth?.loggedIn === false ? tr('没有登录 Claude 账号') : '')}</div>
+        <div className="sub">{[codex ? 'Codex' : '', auth?.email, plan].filter(Boolean).join(' · ') || (auth?.loggedIn === false ? tr('没有登录 Claude 账号') : '')}</div>
       </div>
       {auth?.expired && !auth.relay && (
         <div className="acct-expired" data-id={id('expired')} role="alert" title={auth.expiredMessage}>
@@ -188,7 +202,8 @@ export function AccountMenu({ auth, name, onClose }: { auth: AccountAuth | null;
         <button data-help="diagnostics" onClick={act(() => st().openSettings({ section: 'diagnostics' }))}><Icon name="clipboard" size={14} /> {tr('导出诊断包…')}</button>
       </SubMenu>
       <button data-id={id('whats-new')} onClick={act(() => openWhatsNew())}><Icon name="sparkle" size={14} /> {tr('更新内容')}</button>
-      {!auth?.relay && (
+      {codex && <><div className="menu-sep" /><button data-id={id('login')} onClick={act(openCodexLogin)}><Icon name="user" size={14} />{tr('登录 / 换账号')}</button></>}
+      {!codex && !auth?.relay && (
         <>
           <div className="menu-sep" />
           <button data-id={id('login')} onClick={act(() => loginInTerminal())}><Icon name="user" size={14} /> {auth?.loggedIn ? tr('重新登录 Claude 账号') : tr('登录 Claude 账号')}</button>

@@ -8,6 +8,7 @@ import { tr } from '@/i18n';
 import { Icon } from '@/ui/icons';
 import { dlg } from '@/ui/dialog';
 import { useEscClose } from '@/features/gateway/use-esc-close';
+import { publishCodexAccount, refreshCodexAccount } from './codex-account';
 
 /** Opened from anywhere (the model menu's Codex section, settings → Agents); App mounts the host once. */
 const useOpen = create<{ open: boolean }>(() => ({ open: false }));
@@ -28,7 +29,8 @@ const planName = (p?: string) => (p ? PLAN[p] ?? p : '');
 export function CodexLoginDialog({ onClose }: { onClose(): void }) {
   const toast = useStore((s) => s.toast);
   const loadAgents = useStore((s) => s.loadAgents);
-  const [account, setAccount] = useState<CodexAccount | null>(null);
+  const [account, setLocalAccount] = useState<CodexAccount | null>(null);
+  const setAccount = (value: CodexAccount) => { setLocalAccount(value); publishCodexAccount(value); };
   const [view, setView] = useState<CodexLoginView | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -54,6 +56,7 @@ export function CodexLoginDialog({ onClose }: { onClose(): void }) {
         stop();
         if (next.state === 'done') {
           if (next.account) setAccount(next.account);
+          else void refreshCodexAccount().catch(() => {});
           toast(tr('Codex 已登录，模型列表正在更新'), true);
           void loadAgents(false).catch(() => {});
         } else if (next.state === 'failed') setError(next.error ?? tr('登录没有完成'));
