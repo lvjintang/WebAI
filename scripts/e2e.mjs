@@ -12,9 +12,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // phase1 needs a real Claude session (manual); phase7 needs `gh auth login` or GH_TOKEN (CI passes it explicitly)
 const phases = process.argv.slice(2).length ? process.argv.slice(2) : ['auth', '3', '4', '5', '6', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37', '38', '39', '40', '41', '42'];
 const home = mkdtempSync(path.join(os.tmpdir(), 'cw-e2e-'));
-const token = randomBytes(12).toString('hex');
+let token = randomBytes(12).toString('hex');
 const env = { ...process.env, HOME: home, USERPROFILE: home, PORT: '0', CLAUDE_WEB_TOKEN: token, CLAUDE_WEB_DIR: path.join(home, '.claude-web'), CW_NO_MODEL_REFRESH: '1', CW_NO_PUBLIC_BROKERS: '1', CLAUDE_WEB_SYSTEM_LANG: 'zh-CN', CW_FAKE_FORGE_FILE: path.join(home, 'fake-forge.json') }; // no background /v1/models pulls racing the checks; remote access never reaches the public signaling brokers
 for (const k of Object.keys(env)) if (/^(ANTHROPIC_|CLAUDE_CODE_)/.test(k)) delete env[k];
+// Exercise the secure default as well as explicitly configured access tokens.
+if (process.env.E2E_GENERATED_TOKEN === '1') delete env.CLAUDE_WEB_TOKEN;
 
 const server = spawn(process.execPath, [path.join(root, 'server', 'dist', 'index.js')], { cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'] });
 let log = '';
@@ -24,7 +26,14 @@ const port = await new Promise((res, rej) => {
   server.stdout.on('data', (d) => {
     log += d;
     const m = /listening on http:\/\/[^:]+:(\d+)/.exec(log);
-    if (m) { clearTimeout(t); res(m[1]); }
+    if (m) {
+      if (process.env.E2E_GENERATED_TOKEN === '1') {
+        const generated = /Access token: (\S+)/.exec(log);
+        if (!generated) { clearTimeout(t); rej(new Error('missing generated access token')); return; }
+        token = generated[1];
+      }
+      clearTimeout(t); res(m[1]);
+    }
   });
   server.on('exit', (c) => rej(new Error(`server exited (${c})\n${log}`)));
 });

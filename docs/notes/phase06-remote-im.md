@@ -1,8 +1,8 @@
 # 远程 / 手机 / IM（阶段 6，2026-09-03）
 
-- 浏览器入口先请求 `/api/auth` 验证 `localStorage.cw.token`（Authorization Bearer），缺失或无效时显示 `/login` 密钥表单；成功后保存到 localStorage，再进入 `/`。不写登录 Cookie。主页地址不需要 `?token=`；旧桌面链接仍兼容，验证后把参数移入本地存储并清理地址。手机壳由隧道完成认证，跳过这一步。未配置主令牌的本地模式仍直接进入；应用内部 WebSocket / 文件 URL 沿用已有 token 传递方式。
+- 浏览器入口先请求 `/api/auth` 验证 `localStorage.cw.token`（Authorization Bearer），缺失或无效时显示 `/login` 密钥表单；成功后保存到 localStorage，再进入 `/`。不写登录 Cookie。主页地址不需要 `?token=`；旧桌面链接仍兼容，验证后把参数移入本地存储并清理地址。手机壳由隧道完成认证，跳过这一步。未配置主令牌时生成随机访问令牌并在启动终端显示，本地连接也必须验证令牌；应用内部 WebSocket / 文件 URL 沿用已有 token 传递方式。
 
-- **第二个监听器**：`server/src/remote/service.ts` 的 `RemoteService` 在 `remote.enabled` 时用同一个 HTTP handler + upgrade 在 `0.0.0.0:<remote.port>`（默认 3091）再起一个 `http.Server`；socket 打上 `cwRemote` 标记，`authOk()` 对远程连接**必须**有令牌（主令牌或设备令牌），本地回环没配主令牌才放行。停止时要 `closeAllConnections()`，否则 `server.close()` 会等 keep-alive / ws 连接永远不返回。
+- **第二个监听器**：`server/src/remote/service.ts` 的 `RemoteService` 在 `remote.enabled` 时用同一个 HTTP handler + upgrade 在 `0.0.0.0:<remote.port>`（默认 3091）再起一个 `http.Server`；socket 打上 `cwRemote` 标记，`authOk()` 对远程连接**必须**有令牌（主令牌或设备令牌），本地回环同样必须验证令牌。停止时要 `closeAllConnections()`，否则 `server.close()` 会等 keep-alive / ws 连接永远不返回。
 - **配对**：`remote.pairCode` 出 6 位码（10 分钟、5 次尝试、单次有效），QR 里是 `http://<局域网 IP>:<port>/pair#<code>`；`/pair` 页面 `POST /api/pair {code,name}` 换到 32 字节设备令牌（meta.json 只存 sha256），页面写 `localStorage.cw.token` 并跳 `/`。前端 `authToken()`（`web/src/ws/client.ts`）优先 URL `?token=`（桌面壳）再 localStorage；`/api/file`、附件上传都走它，服务端也认 `cw_token` cookie。设备表可改名 / 吊销（令牌缓存同步清）。
 - 局域网 IP 排序：`refreshPrimary()` 用 UDP `connect(8.8.8.8:53)` 拿默认路由的源地址放到最前（Windows 上 VMware / WSL 的虚拟网卡名字不可靠，光靠名字过滤会把 `192.168.208.1` 排第一）。
 - **SSH 隧道**：`server/src/remote/tunnel.ts` 用系统 `ssh -N -L 127.0.0.1:<local>:127.0.0.1:<remotePort> target`（`BatchMode=yes` 免密），轮询本地端口可连才算 `up`（最多 20s），失败把 stderr 最后一行给 UI；`startCommand` 会先 `ssh target "<cmd>"` 跑一次（15s 超时）。主机存 `meta.remoteHosts`，UI 在设置 → 手机与其它电脑 → 更多选项（`HostsSection`）；连上后新窗口打开 `http://127.0.0.1:<local>/?token=`。

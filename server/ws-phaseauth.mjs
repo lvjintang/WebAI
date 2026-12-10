@@ -12,6 +12,16 @@ for (const [key, status] of [[null, 401], ['incorrect', 401], [token, 200]]) {
 }
 const login = await fetch(`${base}/login`);
 assert.equal(login.status, 200);
+for (const key of [null, 'incorrect']) {
+  const query = key ? `?token=${encodeURIComponent(key)}` : '';
+  assert.equal((await fetch(`${base}/api/file${query}`)).status, 403);
+  await new Promise((resolve, reject) => {
+    const socket = new WebSocket(`ws://127.0.0.1:${port}/ws${query}`);
+    socket.on('open', () => { socket.close(); reject(new Error('unauthenticated socket accepted')); });
+    socket.on('unexpected-response', (_req, res) => { res.resume(); assert.equal(res.statusCode, 403); resolve(); });
+    socket.on('error', (error) => { if (error.code === 'ECONNRESET') resolve(); else reject(error); });
+  });
+}
 // Stored keys still authenticate the app socket after the login check.
 await new Promise((resolve, reject) => {
   const socket = new WebSocket(`ws://127.0.0.1:${port}/ws?token=${encodeURIComponent(token)}`);

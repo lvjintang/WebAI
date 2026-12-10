@@ -144,7 +144,7 @@ const parentPort = (process as any).parentPort as { postMessage(m: unknown): voi
 export interface StartOptions {
   port?: number; // 0 = pick a free port
   host?: string;
-  token?: string; // when set, /ws requires ?token=
+  token?: string; // defaults to a random access token; all app connections require authentication
   distDir?: string; // built web app
   version?: string;
 }
@@ -232,7 +232,8 @@ function readVersion(): string {
 export async function startServer(opts: StartOptions = {}): Promise<RunningServer> {
   const HOST = opts.host ?? '127.0.0.1';
   const PORT = opts.port ?? Number(process.env.PORT ?? 3090);
-  const token = opts.token ?? process.env.CLAUDE_WEB_TOKEN ?? undefined;
+  const configuredToken = opts.token ?? process.env.CLAUDE_WEB_TOKEN;
+  const token = configuredToken?.trim() ? configuredToken : randomBytes(32).toString('base64url');
   const distDir = opts.distDir ?? process.env.CLAUDE_WEB_DIST ?? path.resolve(__dirname, '../../web/dist');
   const version = opts.version ?? readVersion();
 
@@ -248,12 +249,10 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   /** Main token (desktop / CLI) or a paired device token (query ?token= or cookie cw_token). */
   const authOk = (req: http.IncomingMessage, url: URL): boolean => {
     const presented = req.headers.authorization?.replace(/^Bearer /, '') ?? url.searchParams.get('token') ?? cookieToken(req.headers.cookie);
-    const viaRemote = !!(req.socket as any).cwRemote;
-    if (!token && !viaRemote) return true; // local browser mode without a token: trust loopback
     if (token && presented === token) return true;
     return !!presented && !!remote?.authenticate(presented, req);
   };
-  /** The upload endpoints: like authOk, and with no token to guard them (loopback trusted) same-origin only (cloud/same-origin.ts). */
+  /** Uploads require the same token authentication as app connections. */
   const uploadOk = (req: http.IncomingMessage, url: URL): boolean =>
     authOk(req, url) && (!!token || !!(req.socket as any).cwRemote || sameOriginRequest(req));
   // eslint-disable-next-line prefer-const
@@ -798,6 +797,8 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   await anywhere.start();
   await im.startAll();
   const eng = await engineInfo();
+  // Print the generated credential directly: the diagnostic logger masks tokens.
+  if (!configuredToken?.trim()) process.stdout.write(`Access token: ${token}\n`);
   console.log(`claude-web ${version} listening on http://${HOST}:${port}  (runtime: ${eng.runtime} ${eng.version ?? ''} ${eng.path})`);
 
   return {
