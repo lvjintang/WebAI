@@ -16,9 +16,6 @@ set -a
 set +a
 : "${CLAUDE_WEB_TOKEN:?请在 .env 中设置非空的 CLAUDE_WEB_TOKEN}"
 
-# 临时调试：用方括号标出密钥边界，方便发现多余空格。
-printf 'CLAUDE_WEB_TOKEN=[%s]\n' "$CLAUDE_WEB_TOKEN"
-
 export CLAUDE_WEB_DIST="$PWD/web/dist"
 
 # 首次启动时先构建浏览器界面。
