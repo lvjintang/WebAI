@@ -9,10 +9,15 @@ if [ ! -f .env ]; then
   echo '缺少 .env，请复制 .env.example 为 .env 并设置访问密码。' >&2
   exit 1
 fi
+# Linux 启动前统一为 LF，避免 Windows 编辑器留下的 CR 混入密钥。
+sed -i 's/\r$//' .env
 set -a
 . ./.env
 set +a
 : "${CLAUDE_WEB_TOKEN:?请在 .env 中设置非空的 CLAUDE_WEB_TOKEN}"
+
+# 临时调试：用方括号标出密钥边界，方便发现多余空格。
+printf 'CLAUDE_WEB_TOKEN=[%s]\n' "$CLAUDE_WEB_TOKEN"
 
 export CLAUDE_WEB_DIST="$PWD/web/dist"
 
