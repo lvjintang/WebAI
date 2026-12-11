@@ -335,6 +335,26 @@ describe('AcpDriver (mock agent)', () => {
 });
 
 describe('CodexDriver (mock app-server)', () => {
+  it('queries quota at startup without a turn and preserves both quota windows in history', async () => {
+    const d = new CodexDriver('codex', { command: process.execPath, args: [path.join(here, '__mocks__', 'codex-server.mjs')], env: { MOCK_CODEX_QUOTA: '1' }, name: 'Mock Codex' }, { cwd: tmp }, transcripts);
+    const msgs = collect(d);
+    try {
+      await waitFor(() => msgs.some((m) => m.type === 'rate_limit_event'));
+      const info = msgs.find((m) => m.type === 'rate_limit_event').rate_limit_info;
+      expect(info.codexQuota.primary).toMatchObject({ usedPercent: 25, windowDurationMins: 300 });
+      expect(info.codexQuota.secondary).toMatchObject({ usedPercent: 80, windowDurationMins: 10080 });
+      expect(info.utilization).toBe(0.8);
+      expect(d.getHistory()).toContainEqual(expect.objectContaining({ type: 'rate_limit_event' }));
+      expect(msgs.some((m) => m.type === 'result')).toBe(false);
+      d.send('quota update');
+      await waitFor(() => msgs.filter((m) => m.type === 'rate_limit_event').length === 2);
+      const updated = msgs.filter((m) => m.type === 'rate_limit_event')[1].rate_limit_info;
+      expect(updated.status).toBe('rejected');
+      expect(updated.rateLimitType).toBe('seven_day');
+      expect(updated.codexQuota.primary.usedPercent).toBe(25);
+      expect(updated.codexQuota.secondary.usedPercent).toBe(100);
+    } finally { await d.close(); }
+  });
   it('starts a thread, streams deltas, routes command approval, records usage', async () => {
     const d = new CodexDriver('codex', { command: process.execPath, args: [path.join(here, '__mocks__', 'codex-server.mjs')], env: {}, name: 'Mock Codex' }, { cwd: tmp, permissionMode: 'default' }, transcripts);
     const msgs = collect(d);

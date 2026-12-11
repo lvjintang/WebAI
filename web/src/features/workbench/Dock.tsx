@@ -118,10 +118,16 @@ function PanelPicker({ active, mounted, reviewCount, onPick, onClose }: { active
     requestAnimationFrame(() => document.querySelector<HTMLElement>(`.dock-pick-menu .dock-more-open[data-open="${next}"] > button[data-panel]`)?.focus());
   };
   const keyOf = (id: PanelId) => { const k = SHORTCUTS.find((x) => x.id === `panel.${id}`); return k ? keyLabel(k).split(' / ')[0] : ''; };
+  const descriptions: Partial<Record<PanelId, string>> = {
+    tasks: tr('任务：这个对话的计划、后台任务和子代理'),
+    files: tr('改动：审阅这个对话改过的文件'),
+    browser: tr('浏览器：预览网页或开发服务器'),
+    explorer: tr('文件：项目的文件树'),
+  };
   const count = (id: PanelId) => (id === 'files' && reviewCount > 0 ? <span className="n">{countText(reviewCount)}</span> : id === 'artifacts' && arts.length > 0 ? <span className="n">{arts.length}</span> : null);
   const row = (id: PanelId, opts: { x?: boolean } = {}) => (
     <div key={id} className="dock-more-open" data-open={id}>
-      <button role="menuitemradio" aria-checked={active === id} data-mi data-panel={id} onClick={() => pick(id)}>
+      <button role="menuitemradio" aria-checked={active === id} data-mi data-panel={id} title={descriptions[id] ?? PANEL_TITLES[id]} onClick={() => pick(id)}>
         <Icon name={PANEL_ICONS[id]} size={14} /><span className="grow">{PANEL_TITLES[id]}</span>{count(id)}
         {CORE_PANELS.includes(id) && <span className="kbd">{keyOf(id)}</span>}
         <span className="ck">{active === id && <Icon name="check" size={13} />}</span>

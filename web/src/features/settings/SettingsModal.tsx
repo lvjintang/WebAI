@@ -349,15 +349,9 @@ function SettingsDialog({ open }: { open: SettingsAsk }) {
   );
 }
 
-/** Nav row statuses: login (the server's shared `config.auth`). Nothing that spawns MCP servers. */
+/** Agent logins belong to their own cards, rather than one shared Claude status on the nav. */
 function useNavStatus() {
-  const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
-  useEffect(() => {
-    let live = true;
-    useStore.getState().checkAuth().then((a) => live && setLoggedIn(typeof a?.loggedIn === 'boolean' ? a.loggedIn : null)).catch(() => {});
-    return () => { live = false; };
-  }, []);
-  return navStatus({ loggedIn });
+  return navStatus({});
 }
 
 /** Bottom-left: the app version and whether it is current (desktop); click → 高级 › 诊断与更新. */

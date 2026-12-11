@@ -170,8 +170,13 @@ rl.on('line', async (line) => {
     }
     case 'thread/start': reply({ thread: { id: 'thr-1', sessionId: 'thr-1', preview: '' }, model: 'gpt-5-codex', modelProvider: 'openai', cwd: m.params.cwd, approvalPolicy: m.params.approvalPolicy ?? 'untrusted', sandbox: {}, reasoningEffort: null }); break;
     case 'thread/resume': usageTotal = bd(900_000, 800_000, 0, 5_000); reply({ thread: { id: m.params.threadId }, model: 'gpt-5-codex' }); break;
+    case 'account/rateLimits/read':
+      if (process.env.MOCK_CODEX_QUOTA === '1') reply({ rateLimits: { primary: { usedPercent: 25, windowDurationMins: 300, resetsAt: nowSec + 3600 }, secondary: { usedPercent: 80, windowDurationMins: 10080, resetsAt: nowSec + 86400 } } });
+      else send({ jsonrpc: '2.0', id: m.id, error: { code: -32601, message: 'unsupported' } });
+      break;
     case 'model/list': reply({ data: [{ id: 'gpt-5-codex', model: 'gpt-5-codex', displayName: 'GPT-5 Codex', description: '', hidden: false, supportedReasoningEfforts: [{ reasoningEffort: 'medium' }], isDefault: true }], nextCursor: null }); break;
     case 'turn/start': {
+      if (process.env.MOCK_CODEX_QUOTA === '1') notify('account/rateLimits/updated', { rateLimits: { secondary: { usedPercent: 100, windowDurationMins: 10080, resetsAt: nowSec + 86400 } } });
       const threadId = m.params.threadId;
       const text = m.params.input.map((i) => i.text ?? '').join('');
       reply({ turn: { id: 'turn-1', items: [], status: 'inProgress' } });

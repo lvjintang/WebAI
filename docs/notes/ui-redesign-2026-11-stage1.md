@@ -7,6 +7,8 @@
 
 ## 结构
 
+- 2026-12-11 调整：新对话、搜索、Artifacts、自动化、自定义统一移入左上角品牌菜单的「导航」组，侧栏不再单独显示这五行，手机搜索框也合并进去。桌面 / 浏览器 / 手机共用 `AppMenu`，保留快捷键、当前页标识及自动化待处理数；手机选择入口后关闭抽屉。桌面的系统菜单栏保持原实现。
+
 - **图标栏删了**：`features/rail/`（`Rail.tsx`、`rail-model.ts` 和它的测试）、`RAIL_WIDTH`、`ui.railPins`（不再读，
   meta.json 里留着也无所谓）都没了。`styles/rail.css` 改名 `styles/shell.css`（`main.tsx` 里的位置不变），里面只剩外壳
   的样式；`styles.css` / `floating.css` 里 `- var(--rail, 0px)` 的残留一并去掉。三个分区侧栏 `AutomationSide` /

@@ -310,7 +310,7 @@ describe('default screens outside settings speak the interface vocabulary (phase
     'ui/terms.ts',
   ];
   /** Parts of bigger files: the conversation header (its five tools for the right panel). */
-  const PARTS: [string, string[]][] = [['features/workbench/tiles/ChatTile.tsx', ['TOOLS', 'SessionHeader']]];
+  const PARTS: [string, string[]][] = [['features/workbench/tiles/ChatTile.tsx', ['SessionHeader']]];
   const SERVER_CATALOG = '../../server/src/models/catalog.ts';
 
   it('none of them uses an implementation word where it can be seen', () => {

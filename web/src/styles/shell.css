@@ -201,6 +201,9 @@
 .sb-top .sb-nav-arrows .icon-btn:disabled { opacity: 0.35; cursor: default; background: none; }
 /* the brand mark's menu in a browser: our own menu with headings */
 .menu.app-menu { min-width: 240px; }
+.menu.app-menu button.on { background: var(--layer-selected); }
+.menu.app-menu .cnt { margin-left: auto; padding: 0 5px; border-radius: var(--r-pill); background: var(--accent-soft); color: var(--accent-text); font-size: var(--fs-micro); }
+.mobile .sb-brand { min-height: 44px; min-width: 44px; font-size: 16px; }
 
 /* ==== redesign 2026-11 stage 1: one column of navigation (no icon rail) ==== */
 

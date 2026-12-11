@@ -81,7 +81,7 @@ export const BODY_INFO: Record<BodyId, { l: string; keywords: string }> = {
   providers: { l: tr('供应商列表'), keywords: tr('provider api key base url 中转 openai gemini grok anthropic 缓存 cache 默认 档案 测试连接 上下文窗口 context window 1M 200K 自动压缩 auto-compact 压缩') },
   proxy: { l: tr('网络代理'), keywords: tr('proxy 代理 梯子 vpn clash v2ray http_proxy https_proxy 系统代理 pac 地区 region 403 连不上 超时') },
   gateway: { l: tr('网关与分组'), keywords: tr('gateway 网关 故障转移 failover 转换 多账号 额度 轮询 round robin 成员') },
-  agents: { l: tr('选择 Agent'), keywords: tr('agent codex gemini qwen kimi opencode acp 安装 登录 启动参数 配置文件 配置中心 自定义') },
+  agents: { l: tr('选择 Agent'), keywords: tr('CLI Agents agent codex gemini qwen kimi opencode acp 安装 登录 启动参数 配置文件 配置中心 自定义') },
   subagents: { l: tr('Claude 子代理列表'), keywords: tr('subagent 子代理 agents md') },
   memory: { l: tr('记忆开关与注入'), keywords: tr('memory 记忆 跨 agent mcp sqlite 遗忘 清空 注入') },
   web: { l: tr('搜索与内置浏览器'), keywords: tr('web search browser 搜索 浏览器 联网 上网 网页 bing duckduckgo google yahoo baidu 百度 brave 密钥 截图 登录状态') },
@@ -178,7 +178,7 @@ export const BOT_ENTRIES: EntryMeta[] = [
 
 export const SETTINGS_SECTIONS: SectionMeta[] = [
   // 账号
-  { id: 'account', l: tr('账号与登录'), ic: 'user', group: 'account', desc: tr('Claude 账号的登录状态。用第三方接口或中转站请去「模型 › 来源」。'), keywords: tr('引擎与账号 engine account login 登录 账号'), bodies: ['account'], more: ['engine'] },
+  { id: 'agents', l: tr('Agent'), ic: 'agent', group: 'account', desc: tr('安装和登录 Claude Code、Codex、Gemini CLI 等 Agent，选择对话使用的模型来源。'), keywords: tr('引擎与账号 engine account login 登录 账号'), bodies: ['agents'], more: ['engine'] },
   { id: 'usage', l: tr('用量与账本'), ic: 'gauge', group: 'account', desc: tr('这个对话和所有对话用了多少 token、花了多少钱，每一次调用记在账本里。'), keywords: tr('usage ledger 用量 账本 费用 成本 token'), bodies: ['usage'] },
   // 应用
   { id: 'appearance', l: tr('外观'), ic: 'sun', group: 'app', desc: tr('主题、字号、界面密度，还有开场动画和背景。'), keywords: tr('appearance theme 主题 开场'), entries: APPEARANCE, bodies: ['openings', 'customCss'] },
@@ -196,13 +196,7 @@ export const SETTINGS_SECTIONS: SectionMeta[] = [
     ],
   },
   { id: 'web', l: tr('联网与浏览器'), ic: 'web', group: 'code', desc: tr('让 Agent 能搜索、能打开网页：用什么搜索，在哪个浏览器里打开。'), keywords: tr('web 联网 上网 搜索 浏览器 search browser'), bodies: ['web'] },
-  {
-    id: 'agents', l: tr('Agents 与子代理'), ic: 'agent', group: 'code', desc: tr('其它编程 Agent（Codex、Gemini CLI…）的安装、登录与启动参数，以及 Claude 自己的子代理。'), keywords: tr('agent agents 子代理'),
-    tabs: [
-      { id: 'cli', l: TERMS.agents, bodies: ['agents'], keywords: 'CLI Agents codex gemini qwen kimi' },
-      { id: 'subagents', l: tr('Claude 子代理'), bodies: ['subagents'], keywords: tr('subagent Claude 子代理') },
-    ],
-  },
+  { id: 'subagents', l: tr('子代理'), ic: 'agent', group: 'code', desc: tr('查看 Claude 可用的子代理，包括本机配置和插件提供的子代理。'), keywords: tr('subagent Claude 子代理'), bodies: ['subagents'] },
   { id: 'memory', l: tr('记忆与对话库'), ic: 'memory', group: 'code', desc: tr('所有 Agent 共用的一份记忆（做过的决定、约束、踩过的坑），和并进侧栏、搜索的其它 Agent 的历史对话。'), keywords: tr('memory 记忆 共享记忆 library 会话库 对话库 历史'), bodies: ['memory', 'library'] },
   // 高级
   { id: 'env', l: trAs('环境变量', 'Environment variables'), ic: 'config', group: 'advanced', advanced: true, desc: tr('本机环境变量加密保存，只给这个应用开的对话和终端；下面的「其它环境变量」写进 ~/.claude/settings.json，命令行里的 Claude Code 也读。供应商的地址和密钥不在这里。'), keywords: tr('env 环境变量 配置中心'), bodies: ['localEnv', 'env'] },
@@ -224,11 +218,11 @@ export const LEGACY_SECTIONS: Record<string, { section: string; tab?: string; mo
   general: { section: 'conversation' },
   session: { section: 'conversation' },
   interface: { section: 'window' },
-  engine: { section: 'account', more: true, body: 'engine' },
+  account: { section: 'agents' },
+  engine: { section: 'agents', more: true, body: 'engine' },
   models: { section: 'model', tab: 'models' },
   providers: { section: 'model', tab: 'sources' },
   gateway: { section: 'model', tab: 'routing' },
-  subagents: { section: 'agents', tab: 'subagents' },
   im: { section: 'remote', body: 'im' },
   library: { section: 'memory', body: 'library' },
   raw: { section: 'hooks', body: 'raw' },
@@ -329,6 +323,7 @@ export function awayTarget(o: SettingsAsk | null | undefined): AwayTarget | unde
  * entry is in there; old section ids go through LEGACY_SECTIONS; anything unknown opens 对话.
  */
 export function resolveSettingsTarget(o: SettingsAsk | null | undefined): SettingsTarget {
+  if (o?.section === 'agents' && o.tab === 'subagents') return { section: 'subagents' };
   if (o?.reveal) {
     const hit = allEntries().find(({ entry }) => entry.id === o.reveal);
     if (hit) return { section: hit.section.id, ...(hit.entry.tab ? { tab: hit.entry.tab } : {}), reveal: hit.entry.id, ...(hit.entry.more ? { more: true } : {}) };
@@ -406,10 +401,8 @@ export function searchSettings(query: string): SettingsHit[] {
 
 /** The small status at the end of a nav row (Linear's 「Desktop · Disabled」): only what is known. */
 export function navStatus(o: { loggedIn?: boolean | null }): Record<string, string> {
-  const out: Record<string, string> = {};
-  if (o.loggedIn === true) out.account = tr('已登录');
-  else if (o.loggedIn === false) out.account = tr('未登录');
-  return out;
+  // One Claude login does not describe the login state of every Agent on this page.
+  return {};
 }
 
 /** Words of a keyboard (spec #phone 问题 8: phones show none): a row's touchHint must not have them. */

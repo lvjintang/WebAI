@@ -15,6 +15,8 @@ import { CodexUsageMeter } from './codex-usage.js';
 import { unionRoots, userWritableRoots } from './codex-roots.js';
 import type { AgentDriver } from './types.js';
 import { tr } from '../i18n/index.js';
+import type { CodexQuota } from '../protocol.js';
+import { mergeCodexQuota } from './codex-quota.js';
 
 interface PendingPerm { event: PermissionRequestEvent; resolve: (r: any) => void; kind: 'command' | 'file' | 'permissions' | 'mcp' }
 
@@ -57,6 +59,7 @@ export class CodexDriver extends EventEmitter implements AgentDriver {
   /** how full the context was when the compaction in progress began (its line's 「N tok」) */
   private compactFrom?: number;
   private closed = false;
+  private quota: CodexQuota = {};
   private model?: string;
   private effort?: EffortLevel;
   private permissionMode: PermissionMode;
@@ -189,6 +192,10 @@ export class CodexDriver extends EventEmitter implements AgentDriver {
         await this.transcripts.patchHead(this.sessionId, { model: pick });
       }
       this.push(this.synth.init({ cwd: this.cwd, permissionMode: this.permissionMode, version: 'codex', agent: this.kind }));
+      // Optional and non-blocking: API-key providers and older app-servers may not support this endpoint.
+      if (!viaGateway) void rpc.request('account/rateLimits/read', {}, 10_000).then((r) => {
+        if (!this.closed) this.onNotification('account/rateLimits/updated', r);
+      }).catch(() => {});
       this.setState('idle');
       this.emit('info', this.info);
       this.flush();
@@ -205,12 +212,17 @@ export class CodexDriver extends EventEmitter implements AgentDriver {
       case 'turn/started': this.turnId = p?.turn?.id ?? null; this.compactedThisTurn = false; break;
       case 'item/agentMessage/delta': this.pushAll(this.synth.delta('text', p.delta ?? '')); break;
       case 'account/rateLimits/updated': {
-        const rl = p.rateLimits ?? {};
-        const win = rl.primary ?? rl.secondary;
+        if (this.launch.env?.[CODEX_KEY_ENV]) break;
+        const rl = p.rateLimitsByLimitId?.codex ?? p.rateLimits;
+        if (!rl || (rl.limitId && rl.limitId !== 'codex')) break;
+        this.quota = mergeCodexQuota(this.quota, rl);
+        const windows = [this.quota.primary, this.quota.secondary].filter((w) => !!w);
+        // A weekly limit can be exhausted while the short window still has room.
+        const win = windows.sort((a, b) => b.usedPercent - a.usedPercent)[0];
         if (win) {
-          const used = win.usedPercent ?? 0;
-          const status = rl.rateLimitReachedType ? 'rejected' : used >= 80 ? 'allowed_warning' : 'allowed';
-          this.push({ type: 'rate_limit_event', session_id: this.sessionId, uuid: randomUUID(), rate_limit_info: { status, resetsAt: win.resetsAt ?? undefined, rateLimitType: (win.windowDurationMins ?? 0) >= 10080 ? 'seven_day' : 'five_hour', utilization: used / 100, plan: rl.planType } });
+          const used = win.usedPercent;
+          const status = rl.rateLimitReachedType || used >= 100 ? 'rejected' : used >= 80 ? 'allowed_warning' : 'allowed';
+          this.push({ type: 'rate_limit_event', session_id: this.sessionId, uuid: randomUUID(), rate_limit_info: { status, resetsAt: win.resetsAt, rateLimitType: (win.windowDurationMins ?? 0) >= 10080 ? 'seven_day' : 'five_hour', utilization: used / 100, codexQuota: { ...this.quota } } });
         }
         break;
       }

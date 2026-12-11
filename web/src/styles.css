@@ -880,6 +880,9 @@ input.field:focus-visible, select.field:focus-visible, textarea.field:focus-visi
 /* file tree */
 .ft-head { display: flex; gap: 4px; align-items: center; }
 .ft-head .field { flex: 1; min-width: 0; }
+.ft-search-mode { margin: 0 8px 6px; align-self: flex-start; }
+.filetree > .ft-body[hidden], .ft-content-search[hidden] { display: none; }
+.ft-content-search { flex: 1; min-height: 0; }
 .ft-row.sel { background: var(--surface-2); }
 .ft-row.muted { color: var(--ink-4); cursor: default; }
 .ft-row .gb { margin-left: auto; margin-right: 6px; font-size: 11px; font-weight: 700; padding: 0 4px; border-radius: var(--r-sm); background: var(--surface-3); color: var(--ink-3); }

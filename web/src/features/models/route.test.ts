@@ -24,7 +24,7 @@ describe('routePick (in-session model menu)', () => {
     expect(routePick(item('claude', ''), ctx({ agent: 'codex', currentProvider: 'claude', agentDefault: 'gpt-5.6-sol' }))).toEqual({ kind: 'setModel', model: 'gpt-5.6-sol' });
     const r = routePick(item('claude', ''), ctx({ agent: 'codex', currentProvider: 'claude' }));
     expect(r).toMatchObject({ kind: 'error' });
-    expect((r as { message: string }).message).toMatch(/Agents 与子代理/);
+    expect((r as { message: string }).message).toContain('设置 → Agent');
     expect((r as { message: string }).message).not.toMatch(/档案|CLI Agents/);
   });
   it('another profile → setProvider with the picked model', () => {

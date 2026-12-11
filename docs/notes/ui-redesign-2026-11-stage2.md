@@ -24,6 +24,8 @@
 
 ## 4 组 14 页（`catalog.ts`）
 
+- 2026-12-11：原「账号与登录」替换为「Agent」（`agents`，账号组），只展示 Agent 安装、登录、启动参数和模型来源；原 Claude 专用账号概览不再挂载。「Agents 与子代理」拆开，Claude Code 组保留独立「子代理」（`subagents`）。旧 `account` 跳到 Agent，旧 `agents/subagents` 跳到子代理，运行内核仍在 Agent 的更多选项。导航不再把单个 Claude 登录状态当作全体 Agent 的状态。
+
 | 组 | 页（id） |
 | --- | --- |
 | 账号 | 账号与登录（account，更多选项：运行内核）· 用量与账本（usage = 右侧面板的 UsagePanel） |

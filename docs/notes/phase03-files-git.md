@@ -1,5 +1,7 @@
 # 文件 / Git / 编辑器（阶段 3，2026-09-03）
 
+- 文件窗口统一搜索（2026-12-11）：`FileTree` 顶部输入框切换「文件名 / 文件内容」。文件名复用 `fs.findFiles`（递归项目文件，遵循原有 Git 忽略规则，最多显示 100 条），内容复用 `SearchView` 的匹配选项和替换；清空搜索恢复原来的文件树展开状态。`FilesView` 不再显示单独的搜索标签，原搜索命令聚焦统一输入框。文件树目录列表显示 `.git`。
+
 - 项目级文件入口：侧栏添加项目后自动打开右侧文件面板，项目标题旁的「浏览项目文件」可再次打开。`openExplorer(mode, root?)` 的显式 root 允许没有对话时浏览项目及额外文件夹；普通对话入口不传 root，恢复跟随对话。点击文件复用 Doc 编辑器。项目模式隐藏跨对话文件列表，并显示项目名（悬停看完整路径）。
 
 - 服务端三个新服务：`server/src/files/service.ts`（`fs.open/write/mkdir/create/rename/copy/trash/watch`，`write` 带 `expectMtime` 冲突检测；回收站在 Windows 走 PowerShell 的 `Microsoft.VisualBasic.FileIO`，macOS 走 Finder，Linux 走 `gio trash`）、`server/src/search/service.ts`（ripgrep `--json`；rg 优先用 ccb 自带的 `dist/vendor/ripgrep/<arch>-<platform>/rg`，没有再找 `@vscode/ripgrep` / PATH）、`server/src/git/service.ts`（porcelain v2 解析、`classifyGitError()` 把 stderr 归成 15 类并配修复提示，`GitCommandError` 在 hub 里编码成 `message\n\n[kind] hint`，客户端 `GitView` 解析回来给「一键修复」按钮）。

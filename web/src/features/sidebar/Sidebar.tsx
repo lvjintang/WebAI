@@ -1,7 +1,6 @@
 import { modKey } from '@/features/workbench/shortcuts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '@/store';
-import { desktop } from '@/desktop';
 import { clsx } from '@/util';
 import { folderLabels, splitFolders } from './folders';
 import { dropOrder } from './reorder';
@@ -29,13 +28,6 @@ import { DiscoveryHint } from './hint';
 import { hintReady, makeProjectSpelled, projectsEmpty } from './newcomer';
 import { Menu, closeDrawer } from './menus';
 import { anchoredMenuOpen } from '@/ui/menus';
-import { openExtensions } from '@/features/extensions/state';
-import { openArtifacts } from '@/features/artifacts/state';
-import { ARTIFACTS_TITLE } from '@/features/artifacts/page';
-import { openFamily, useAutomationWaiting } from '@/features/automation/family';
-import { AUTOMATION_TITLE } from '@/features/automation/page';
-import { EXTENSIONS_TITLE } from '@/features/extensions/page';
-import { useSection } from '@/features/sections';
 import { AppMenu } from './AppMenu';
 import type { CustomId, GroupHeadId, ProjectMenuId, ProjectsHeadId, RowId, SectionId, TopId } from './entries';
 import { tr, trAs } from '@/i18n';
@@ -78,12 +70,12 @@ const typing = (a: Element | null) => !!a && (a.tagName === 'INPUT' || a.tagName
 
 /**
  * The sidebar (spec 2026-09-28 §5.1; redesign 2026-11 stage 1: the window's one column of navigation — no icon rail;
- * stage 3: 图 7): the brand mark (the application menu), the sidebar's switch and ← →; the five entries 新对话 · 搜索 ·
- * Artifacts · 自动化 · 自定义; 「需要你」 while something waits; conversations by project — each row a title and one
+ * stage 3: 图 7): the brand mark (the application and navigation menu), the sidebar's switch and ← →;
+ * 「需要你」 while something waits; conversations by project — each row a title and one
  * status at its end, its forks / side conversations one level in under it; on hover a project / folder header shows
  * 显示 (how the list is shown: six rows, the choices fly out to the right) and ＋ (a new conversation there); / filters
  * the list in place; the account row (quota ring, settings, the account menu) at the bottom. A phone's drawer: the
- * name, a search box and four rows (新对话 · Artifacts · 自动化 · 自定义), the list's one ≡ (显示) on its header, rows with
+ * name with the same brand menu, the list's one ≡ (显示) on its header, rows with
  * their status only (a long press opens a row's menu, or a header's). Every entry point of the old sidebar and the rail
  * is listed in entries.ts (and asserted there and by ui-smoke).
  */
@@ -109,9 +101,6 @@ export function Sidebar({ onNew }: { onNew: () => void }) {
   const sourceFilter = useStore((s) => s.sourceFilter);
   const setSourceFilter = useStore((s) => s.setSourceFilter);
   const busy = useStore(busyIds);
-  const section = useSection();
-  // what waits for the user in 自动化 (the Bot inbox, the orchestra's approvals): a number on its entry
-  const autoWaiting = useAutomationWaiting();
   const mobile = useStore((s) => s.mobile);
   const [q, setQ] = useState('');
   // the list's own filter box (stage 3: the 显示 menu's box moved to 搜索; / in the sidebar filters in place)
@@ -453,8 +442,6 @@ export function Sidebar({ onNew }: { onNew: () => void }) {
   );
   const top = (x: TopId) => x;
   const sec = (x: SectionId) => x;
-  // 自动化 is three pages behind one tab row (features/automation/family.tsx): any of them in front lights it
-  const autoOn = section === 'automation' || section === 'background' || section === 'bots';
   const head = (x: ProjectsHeadId) => x;
   const pm = (x: ProjectMenuId) => x;
   const cu = (x: CustomId) => x;
@@ -468,33 +455,13 @@ export function Sidebar({ onNew }: { onNew: () => void }) {
   return (
     <>
       <div className="sb-top">
-        {mobile
-          ? <span className="brand"><span className="logo"><AppLogo size={20} /></span>WebAI</span>
-          : <BrandMenu open={menu === 'app'} toggle={toggleMenu('app')} close={() => closeMenu('app')} />}
+        <BrandMenu open={menu === 'app'} toggle={toggleMenu('app')} close={() => closeMenu('app')} onNew={onNew} mobile={mobile} />
         {/* a desktop: [logo ▾] [⧉] … [← →]; the phone's drawer closes with the × at its far end (the plan's drawer) */}
         {!mobile && <button className="icon-btn sb-collapse" data-id={top('collapse')} title={tr('收起侧栏 ({modKey}+B)', { modKey })} aria-label={tr('收起侧栏')} onClick={() => useStore.setState({ sidebarOpen: false })}><Icon name="sidebar" size={16} /></button>}
         <span className="grow" />
         {!mobile && <NavButtons />}
         {mobile && <button className="icon-btn sb-collapse" data-id={top('collapse')} aria-label={tr('收起侧栏')} onClick={() => useStore.setState({ sidebarOpen: false })}><Icon name="close" size={18} /></button>}
       </div>
-      {/* a phone: the drawer opens with a search box (the palette: conversations, Artifacts, commands) */}
-      {mobile && (
-        <button type="button" className="sb-search" data-id={top('search')} onClick={() => { useStore.setState({ paletteOpen: true }); closeDrawer(); }}>
-          <Icon name="search" size={16} /><span className="ph">{tr('搜索对话和 Artifacts')}</span>
-        </button>
-      )}
-      <nav className="sb-nav" aria-label={tr('导航')}>
-        {/* 新对话 · (搜索) · Artifacts · 自动化 · 自定义 (redesign 2026-11 stage 1). A phone's 新对话 also picks a computer
-            and a folder on the page it opens: the old 派活 is in there (and in the palette) */}
-        <button className={clsx('nav', !activeId && section === 'chat' && 'on')} data-id={top('new')} aria-current={!activeId && section === 'chat' ? 'page' : undefined} onClick={() => { onNew(); closeDrawer(); }}><Icon name="edit" size={16} />{tr('新对话')}{!mobile && <span className="k">{desktop ? `${modKey} N` : 'Alt N'}</span>}</button>
-        {!mobile && <button className="nav" data-id={top('search')} title={tr('搜索对话、Artifacts、命令和设置；在侧栏里按 / 就地筛选')} onClick={() => useStore.setState({ paletteOpen: true })}><Icon name="search" size={16} />{tr('搜索')}<span className="k">{modKey} K</span></button>}
-        <button className={clsx('nav', section === 'artifacts' && 'on')} data-id={top('artifacts')} title={tr('Claude 在最近的对话里做出来的网页、文档、图片和数据')} aria-current={section === 'artifacts' ? 'page' : undefined} onClick={() => { setMenu(null); openArtifacts(); }}><Icon name="works" size={16} />{ARTIFACTS_TITLE}</button>
-        <button className={clsx('nav', autoOn && 'on')} data-id={top('automation')} title={tr('运行中、定时任务、Bot、目标、编排')} aria-current={autoOn ? 'page' : undefined} onClick={() => { setMenu(null); openFamily(); }}>
-          <Icon name="workflow" size={16} />{AUTOMATION_TITLE}
-          {autoWaiting > 0 && <span className="cnt" title={tr('{autoWaiting} 件事等你：Bot 收件箱、等你审批的编排', { autoWaiting })}>{autoWaiting}</span>}
-        </button>
-        <button className={clsx('nav', section === 'extensions' && 'on')} data-id={top('extensions')} title={tr('连接器、Skills、插件')} aria-current={section === 'extensions' ? 'page' : undefined} onClick={() => { setMenu(null); openExtensions(); }}><Icon name="extensions" size={16} />{EXTENSIONS_TITLE}</button>
-      </nav>
       <NeedsYou ctx={ctx} />
       <div className={clsx('sb-list', selecting && 'selecting')}>
         {slashOn && !selecting && (
@@ -656,10 +623,9 @@ export function Sidebar({ onNew }: { onNew: () => void }) {
 }
 
 /**
- * The brand mark is the application menu (redesign 2026-11 stage 1; the rail's ☰ before): the desktop pops up its
- * native menu (every item with its accelerator), a browser our own (AppMenu.tsx).
+ * The brand mark opens the same navigation and application menu on every surface.
  */
-function BrandMenu({ open, toggle, close }: { open: boolean; toggle: (e: React.MouseEvent) => void; close: () => void }) {
+function BrandMenu({ open, toggle, close, onNew, mobile }: { open: boolean; toggle: (e: React.MouseEvent) => void; close: () => void; onNew: () => void; mobile: boolean }) {
   return (
     <span className="anchor sb-brand-anchor">
       <button
@@ -670,15 +636,13 @@ function BrandMenu({ open, toggle, close }: { open: boolean; toggle: (e: React.M
         aria-label={tr('WebAI 菜单')}
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={(e) => {
-          if (desktop?.showAppMenu) { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); const z = desktop.getZoom?.() ?? 1; desktop.showAppMenu(r.left * z, (r.bottom + 4) * z); return; }
-          toggle(e);
-        }}
+        onClick={toggle}
       >
         <AppLogo size={20} />
+        {mobile && <span>WebAI</span>}
         <Icon name="chevronDown" size={11} className="chev" />
       </button>
-      {open && <AppMenu onClose={close} />}
+      {open && <AppMenu onClose={close} onNew={onNew} />}
     </span>
   );
 }

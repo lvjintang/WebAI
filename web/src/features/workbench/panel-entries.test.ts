@@ -26,10 +26,10 @@ describe('every panel is reachable in ≤ 2 clicks', () => {
     });
   }
 
-  it('the five are one header tool away (任务 · 终端 · 改动 · 浏览器 · 文件); 改动 also behind 「+N −M」', () => {
+  it('the five share the right-panel picker (任务 · 终端 · 改动 · 浏览器 · 文件); 改动 also behind 「+N −M」', () => {
     expect(CORE_PANELS).toEqual(['tasks', 'terminal', 'files', 'browser', 'explorer']);
-    for (const id of CORE_PANELS) expect(panelEntries(id)).toContain('headerTool');
-    expect(ENTRY_CLICKS.headerTool).toBe(1);
+    for (const id of CORE_PANELS) expect(panelEntries(id)).toContain('panelPicker');
+    expect(ENTRY_CLICKS.panelPicker).toBe(3);
     expect(panelEntries('files')).toContain('changesButton');
     expect(ENTRY_CLICKS.changesButton).toBe(1);
     // the header's ⋯ opens Issue 与 PR and Android 屏幕 itself
@@ -80,7 +80,7 @@ describe('the old 8 workbench tabs', () => {
 
   it('each is still a view with an entry in ≤ 2 clicks (a header tool / the header ⋯ / the palette)', () => {
     expect(WB_VIEWS.map((v) => v.id).sort()).toEqual(views.slice().sort());
-    const want: Record<string, string[]> = { changes: ['headerTool', 'palette'], files: ['headerTool', 'palette'], board: ['headerMore', 'palette'], schedules: ['palette', 'sidebarAutomation'] };
+    const want: Record<string, string[]> = { changes: ['panelPicker', 'palette'], files: ['panelPicker', 'palette'], board: ['headerMore', 'palette'], schedules: ['palette', 'sidebarAutomation'] };
     for (const v of views) {
       expect(viewEntries(v)).toEqual(want[v] ?? ['palette']);
       expect(minClicks(viewEntries(v))).toBeLessThanOrEqual(2);

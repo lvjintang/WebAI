@@ -32,12 +32,11 @@ import { openReview } from '../right-panel';
 import { SidebarReveal, usePaneEdge } from '../pane-edge';
 import { useRepoContext } from '../repo-context';
 import { viewsFor, WB_VIEWS } from '../wb-views';
-import { SHORTCUTS, keyLabel } from '../shortcuts';
+import { runCommand } from '../commands';
 import { TERMS } from '@/ui/terms';
 import { imeComposing } from '@/ui/ime';
 import { tr } from '@/i18n';
 import { InfoColumn } from '@/features/info/InfoColumn';
-import type { PanelId } from '@/model/layout';
 import { MIME_FILE, filePayload, hasType } from '../dnd';
 import { mentionInComposer } from '@/features/composer/fill';
 
@@ -48,20 +47,6 @@ type ChatTileModel = Extract<Tile, { kind: 'chat' }>;
  * worktree, and on the right 「改动 +N −M」, terminal, the right-panel toggle and ···. Everything the old header
  * and its workbench-tab row did is in the ··· menu (see HeaderMenu) or the command palette.
  */
-/**
- * The header's five tools (redesign 2026-11 #pages ⑥): 任务 · 终端 · 改动 · 浏览器 · 文件 — each the right panel's own
- * view, the order of its picker and of Ctrl 1–5; the lit one closes the panel. `local`: not for a conversation on
- * another machine (its files and its shell are there).
- */
-const TOOLS: { panel: PanelId; icon: 'tasks' | 'terminal' | 'diff' | 'browser' | 'files'; local: boolean; label: () => string; title: () => string }[] = [
-  { panel: 'tasks', icon: 'tasks', local: false, label: () => tr('任务'), title: () => tr('任务：这个对话的计划、后台任务和子代理') },
-  { panel: 'terminal', icon: 'terminal', local: true, label: () => tr('终端'), title: () => tr('终端') },
-  { panel: 'files', icon: 'diff', local: true, label: () => tr('改动'), title: () => tr('改动：审阅这个对话改过的文件') },
-  { panel: 'browser', icon: 'browser', local: false, label: () => tr('浏览器'), title: () => tr('浏览器：预览网页或开发服务器') },
-  { panel: 'explorer', icon: 'files', local: true, label: () => tr('文件'), title: () => tr('文件：项目的文件树') },
-];
-const toolKey = (panel: PanelId) => { const k = SHORTCUTS.find((x) => x.id === `panel.${panel}`); return k ? keyLabel(k).split(' / ')[0] : ''; };
-
 /** `infoShown`: the info column is on screen (on, and the pane wide enough) — else the header keeps the +N −M. */
 function SessionHeader({ tile, paneId, infoShown }: { tile: ChatTileModel; paneId: string; infoShown: boolean }) {
   const sid = tile.sessionId!;
@@ -136,21 +121,13 @@ function SessionHeader({ tile, paneId, infoShown }: { tile: ChatTileModel; paneI
       </div>
       <span className="sh-actions">
         {/* a phone (the phone rules): ☰ · the title · ⋯ and nothing else — the changes, the panels and the rest are in
-            ⋯'s six-grid; a desktop: 「+N −M」 while the info column is not there to show it, the five tools, ⋯ */}
+            ⋯'s six-grid; a desktop: 「+N −M」 while the info column is not there to show it, the panel toggle, ⋯ */}
         {stat && stat.files > 0 && !mobile && !infoShown && (
           <button className="sh-diff" title={tr("这个对话改了 {files} 个文件：+{added} 行 −{removed} 行\n点击在右侧审阅这些改动", { files: stat.files, added: stat.added, removed: stat.removed })} onClick={() => openReview({ scope: 'session' })}>
             <span className="add">+{stat.added}</span><span className="del">−{stat.removed}</span>
           </button>
         )}
-        {!mobile && (
-          <span className="sh-tools" role="group" aria-label={tr('右侧面板')}>
-            {TOOLS.filter((t) => !peer || !t.local).map((t) => {
-              const on = dockShown && !dock.minimized && dock.active === t.panel;
-              const k = toolKey(t.panel);
-              return <button key={t.panel} className={clsx('icon-btn', on && 'active')} data-tool={t.panel} title={k ? `${t.title()} (${k})` : t.title()} aria-label={t.label()} aria-pressed={on} onClick={() => (on ? dispatch({ t: 'dock.set', patch: { open: false } }) : dispatch({ t: 'dock.show', panel: t.panel }))}><Icon name={t.icon} size={16} /></button>;
-            })}
-          </span>
-        )}
+        {!mobile && <button className={clsx('icon-btn', dockShown && !dock.minimized && 'active')} data-act="right-panel" title={tr('显示 / 隐藏右侧面板')} aria-label={tr('右侧面板')} aria-pressed={dockShown && !dock.minimized} onClick={() => { if (dockShown && dock.minimized) dispatch({ t: 'dock.set', patch: { open: true, minimized: false } }); else runCommand('dock.toggle'); }}><Icon name="inspector" size={16} /></button>}
         <span className="sh-more">
           <button className={clsx('icon-btn', menu && 'active')} title={tr('这个对话的更多操作：重命名、分叉、导出、步骤视图、对话信息栏、Issue 与 PR、交给其它 Agent、归档、删除')} aria-label={tr('更多操作')} aria-expanded={menu} aria-haspopup="menu" onClick={(e) => { e.stopPropagation(); setMenu(!menu); }}><Icon name="more" size={16} /></button>
           {menu && <ConvMenu tile={tile} paneId={paneId} s={summary} live={live} remote={!!peer} gone={gone} phone={mobile} onClose={() => setMenu(false)} />}

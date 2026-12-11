@@ -19,6 +19,17 @@ beforeEach(() => {
 });
 
 describe('fixture replay (real SDK stream: Read/Glob/Grep/Bash/WebFetch/TodoWrite + image Read)', () => {
+  it('retains Codex short and weekly quota windows on live updates and transcript replay', () => {
+    const m = { type: 'rate_limit_event', rate_limit_info: { status: 'allowed', codexQuota: { primary: { usedPercent: 25, windowDurationMins: 300 }, secondary: { usedPercent: 80, windowDurationMins: 10080 } } } };
+    const c = createConversation();
+    applyMessage(c, m);
+    expect(c.rateLimit?.codexQuota).toEqual(m.rate_limit_info.codexQuota);
+    const replay = createConversation();
+    applyTranscript(replay, [m]);
+    expect(replay.rateLimit?.codexQuota).toEqual(c.rateLimit?.codexQuota);
+    expect(isLightMessage(m)).toBe(false);
+    expect(c.items).toHaveLength(0);
+  });
   const msgs = loadFixture();
 
   function byName(c: Conversation) {

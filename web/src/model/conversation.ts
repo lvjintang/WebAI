@@ -2,6 +2,7 @@
 // Kept framework-free so it can be unit tested against captured message streams (see __fixtures__).
 import { classifyError, type ErrorKind } from './health';
 import { tr } from '@/i18n';
+import type { CodexQuota } from '@shared';
 
 export interface TextBlock { type: 'text'; text: string }
 export interface ThinkingBlock {
@@ -129,7 +130,7 @@ export function contextUsageOf(u: any): ContextUsage {
   return { percentage: u.percentage ?? Math.round((total / Math.max(1, max)) * 100), totalTokens: total, maxTokens: max, model: u.model, overLimit: over ? { tokensOver: over.tokensOver ?? over.tokens_over, kind: over.kind } : undefined };
 }
 export interface ContextUsage { percentage: number; totalTokens: number; maxTokens: number; model?: string; overLimit?: { tokensOver: number; kind: string }; /** read off the last answer's usage (a conversation not running here), not reported by the process */ estimated?: boolean }
-export interface RateLimitState { status: 'allowed' | 'allowed_warning' | 'rejected'; resetsAt?: number; type?: string; utilization?: number; errorCode?: string; at: number }
+export interface RateLimitState { status: 'allowed' | 'allowed_warning' | 'rejected'; resetsAt?: number; type?: string; utilization?: number; errorCode?: string; at: number; codexQuota?: CodexQuota }
 
 export interface Conversation {
   items: Item[]; // top-level (parent_tool_use_id === null)
@@ -273,7 +274,7 @@ function dispatch(c: Conversation, m: any): void {
     }
     case 'rate_limit_event': {
       const i = m.rate_limit_info ?? {};
-      c.rateLimit = { status: i.status ?? 'allowed', resetsAt: i.resetsAt, type: i.rateLimitType, utilization: i.utilization, errorCode: i.errorCode, at: clock() };
+      c.rateLimit = { status: i.status ?? 'allowed', resetsAt: i.resetsAt, type: i.rateLimitType, utilization: i.utilization, errorCode: i.errorCode, at: clock(), codexQuota: i.codexQuota };
       if (i.status === 'rejected') c.items.push({ kind: 'system', id: m.uuid ?? `rl-${clock()}`, subtype: 'rate_limit', level: 'warn', text: tr('额度已用尽（{labelLimit}）{v}', { labelLimit: labelLimit(i.rateLimitType), v: i.resetsAt ? ` · ${resetText(i.resetsAt)}` : '' }), data: i });
       return;
     }

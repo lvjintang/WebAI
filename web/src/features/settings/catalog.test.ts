@@ -16,7 +16,7 @@ const LEGACY: Record<string, { entries?: string[]; bodies?: string[] }> = {
   appearance: { entries: ['ui.theme', 'ui.fontSize', 'ui.density', 'ui.cjkFont', 'ui.reduceMotion'] },
   interface: { entries: ['ui.workbench', 'ui.showThinking', 'ui.autoSave', 'ui.diffMode', 'ui.confirmExit', 'ui.closeToTray', 'ui.notifications'] },
   session: { entries: ['autoContinueOnReset', 'ui.defaultMode', 'ui.softwareRender', 'orchestra.maxParallel'] },
-  engine: { bodies: ['account', 'engine'] },
+  engine: { bodies: ['agents', 'engine'] },
   providers: { bodies: ['providers', 'env'] },
   models: { bodies: ['models'] },
   gateway: { bodies: ['gateway'] },
@@ -42,7 +42,7 @@ const LEGACY: Record<string, { entries?: string[]; bodies?: string[] }> = {
  */
 const STAGE1: Record<string, { entries?: string[]; bodies?: string[] }> = {
   general: { entries: ['ui.defaultMode', 'autoContinueOnReset', 'ui.showThinking', 'ui.viewMode', 'ui.welcomeLayout', 'ui.promptSuggestions', 'ui.diffMode', 'ui.inlineDiffs', 'sessions.mcp', 'ui.nodegraphHint'] },
-  account: { bodies: ['account'] },
+  account: { bodies: ['agents'] },
   web: { bodies: ['web'] },
   env: { bodies: ['localEnv', 'env'] },
 };
@@ -86,9 +86,9 @@ describe('settings map (界面改版 2026-11 阶段 2: 4 groups, 14 pages)', () 
     expect(SETTINGS_GROUPS.map((g) => g.l)).toEqual(['账号', '应用', 'Claude Code', '高级']);
     const byGroup = Object.fromEntries(SETTINGS_GROUPS.map((g) => [g.l, SETTINGS_SECTIONS.filter((s) => s.group === g.id).map((s) => s.l)]));
     expect(byGroup).toEqual({
-      账号: ['账号与登录', '用量与账本'],
+      账号: ['Agent', '用量与账本'],
       应用: ['外观', '通知与窗口', '手机与远程', '隐私与密钥'],
-      'Claude Code': ['对话', '模型', '联网与浏览器', 'Agents 与子代理', '记忆与对话库'],
+      'Claude Code': ['对话', '模型', '联网与浏览器', '子代理', '记忆与对话库'],
       高级: ['环境变量', 'Hooks 与 settings.json', '诊断与更新'],
     });
     expect(SETTINGS_SECTIONS.length).toBe(14);
@@ -106,6 +106,17 @@ describe('settings map (界面改版 2026-11 阶段 2: 4 groups, 14 pages)', () 
     expect(entriesOn(m, 'models').map((e) => e.id)).toEqual(['ai.thinkingLanguage']);
     expect(entriesOn(m, 'sources')).toEqual([]);
     expect(entriesOn(m, 'routing')).toEqual([]);
+  });
+
+  it('Agent replaces account login, while subagents remain on their own page', () => {
+    const agent = findSection('agents')!;
+    expect(agent.group).toBe('account');
+    expect(agent.l).toBe('Agent');
+    expect(agent.bodies).toEqual(['agents']);
+    expect(agent.tabs).toBeUndefined();
+    expect(findSection('account')).toBeUndefined();
+    expect(findSection('subagents')?.bodies).toEqual(['subagents']);
+    expect(allBodies().some((b) => b.body === 'account')).toBe(false);
   });
 
   it('ids are unique; every section has a lead line; tabs have unique ids', () => {
@@ -204,16 +215,18 @@ describe('settings map (界面改版 2026-11 阶段 2: 4 groups, 14 pages)', () 
       for (const x of xs) expect(was, `BEHIND_MORE.${old}: ${x} was on that page`).toContain(x);
     }
     // the ones that changed name are explicit aliases
-    expect(Object.keys(LEGACY_SECTIONS).sort()).toEqual(['engine', 'gateway', 'general', 'im', 'interface', 'library', 'models', 'providers', 'raw', 'session', 'subagents', 'tools', 'update']);
+    expect(Object.keys(LEGACY_SECTIONS).sort()).toEqual(['account', 'engine', 'gateway', 'general', 'im', 'interface', 'library', 'models', 'providers', 'raw', 'session', 'tools', 'update']);
     expect(resolveSettingsTarget({ section: 'providers' })).toEqual({ section: 'model', tab: 'sources' });
     expect(resolveSettingsTarget({ section: 'gateway' })).toEqual({ section: 'model', tab: 'routing' });
     expect(resolveSettingsTarget({ section: 'models' })).toEqual({ section: 'model', tab: 'models' });
-    expect(resolveSettingsTarget({ section: 'subagents' })).toEqual({ section: 'agents', tab: 'subagents' });
+    expect(resolveSettingsTarget({ section: 'subagents' })).toEqual({ section: 'subagents' });
+    expect(resolveSettingsTarget({ section: 'agents', tab: 'subagents' })).toEqual({ section: 'subagents' });
+    expect(resolveSettingsTarget({ section: 'account' })).toEqual({ section: 'agents' });
     expect(resolveSettingsTarget({ section: 'im' })).toEqual({ section: 'remote', body: 'im' });
     expect(resolveSettingsTarget({ section: 'library' })).toEqual({ section: 'memory', body: 'library' });
     // 引擎与账号 → 账号与登录 with 更多选项 open, scrolled to 运行内核 (both old parts in view)
-    expect(resolveSettingsTarget({ section: 'engine' })).toEqual({ section: 'account', more: true, body: 'engine' });
-    expect(shownBy(resolveSettingsTarget({ section: 'engine' })).direct).toEqual(expect.arrayContaining(['account', 'engine']));
+    expect(resolveSettingsTarget({ section: 'engine' })).toEqual({ section: 'agents', more: true, body: 'engine' });
+    expect(shownBy(resolveSettingsTarget({ section: 'engine' })).direct).toEqual(expect.arrayContaining(['agents', 'engine']));
   });
 
   it('what left the settings opens its new place: MCP / 插件 / Skills → 自定义, 值班 Bot\'s rows → 自动化 › Bot › 设置', () => {
@@ -250,14 +263,14 @@ describe('settings map (界面改版 2026-11 阶段 2: 4 groups, 14 pages)', () 
     expect(resolveSettingsTarget({ reveal: 'ui.workbench' }).more).toBeUndefined();
     expect(resolveSettingsTarget({ reveal: 'ai.thinkingLanguage' })).toEqual({ section: 'model', tab: 'models', reveal: 'ai.thinkingLanguage' });
     // an unknown reveal falls back to the section
-    expect(resolveSettingsTarget({ section: 'engine', reveal: 'nope' })).toEqual({ section: 'account', more: true, body: 'engine' });
+    expect(resolveSettingsTarget({ section: 'engine', reveal: 'nope' })).toEqual({ section: 'agents', more: true, body: 'engine' });
   });
 
   it('更多选项 lists what it holds; pages without low-frequency parts have none', () => {
     expect(moreHint(findSection('conversation')!)).toBe('独立副本（worktree）分支前缀、编排并发上限');
     expect(moreHint(findSection('window')!)).toBe('软件渲染（桌面版）');
     expect(moreHint(findSection('appearance')!)).toBe('中文字体');
-    expect(moreHint(findSection('account')!)).toBe('运行内核');
+    expect(moreHint(findSection('agents')!)).toBe('运行内核');
     expect(moreHint(findSection('remote')!)).toBe('牵线服务器与最近连接、SSH 隧道');
     expect(moreHint(findSection('model')!, 'models')).toBe('');
     expect(moreHint(findSection('secrets')!)).toBe('');
@@ -325,9 +338,9 @@ describe('searchSettings', () => {
 
   it('keeps the old words working (single pane, the old section names)', () => {
     expect(ids(searchSettings('单窗格'))).toContain('entry:ui.workbench');
-    expect(ids(searchSettings('引擎与账号'))).toContain('page:account');
+    expect(ids(searchSettings('引擎与账号'))).toContain('page:agents');
     expect(ids(searchSettings('IM 网关'))).toContain('page:remote');
-    expect(ids(searchSettings('CLI Agents'))).toContain('page:agents/cli');
+    expect(ids(searchSettings('CLI Agents'))).toContain('page:agents#agents');
     expect(ids(searchSettings('供应商'))).toEqual(expect.arrayContaining(['page:model', 'page:model/sources']));
     expect(ids(searchSettings('模型网关'))).toContain('page:model/routing');
     expect(ids(searchSettings('共享记忆'))).toContain('page:memory');
@@ -369,9 +382,9 @@ describe('searchSettings', () => {
   });
 
   // final review M3: the Claude account's 200K / 1M and 自动压缩 (A7) sit in 登录状态's card and in each provider's edit page
-  it('the context window and 自动压缩 controls are found from 账号与登录 and 模型 › 来源', () => {
+  it('the context window and 自动压缩 controls are found from 模型 › 来源', () => {
     const where = (body: BodyId) => allBodies().find((b) => b.body === body)!.section.id;
-    for (const body of ['account', 'providers'] as const) {
+    for (const body of ['providers'] as const) {
       for (const q of ['上下文窗口', '自动压缩', '压缩', '1M', '200K', 'context window', 'auto-compact']) {
         expect(searchSettings(q).some((h) => sectionOf(h) === where(body)), `${body}: ${q}`).toBe(true);
       }
@@ -390,7 +403,7 @@ describe('searchSettings', () => {
 describe('navStatus', () => {
   it('shows only what is known', () => {
     expect(navStatus({})).toEqual({});
-    expect(navStatus({ loggedIn: true })).toEqual({ account: '已登录' });
-    expect(navStatus({ loggedIn: false })).toEqual({ account: '未登录' });
+    expect(navStatus({ loggedIn: true })).toEqual({});
+    expect(navStatus({ loggedIn: false })).toEqual({});
   });
 });

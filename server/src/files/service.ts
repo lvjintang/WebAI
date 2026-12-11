@@ -315,7 +315,6 @@ export class FilesService extends EventEmitter {
     const entries = await fs.readdir(dir, { withFileTypes: true });
     const out: FsEntry[] = [];
     for (const e of entries) {
-      if (e.name === '.git') continue;
       let isDir = e.isDirectory();
       let size: number | undefined, mtime: number | undefined;
       const symlink = e.isSymbolicLink();

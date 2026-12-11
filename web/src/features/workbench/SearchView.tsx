@@ -9,10 +9,11 @@ import { Icon } from '@/ui/icons';
 import { tr } from '@/i18n';
 
 /** Cross-file search & replace (ripgrep on the server). Results grouped per file; click → editor at that line. */
-export function SearchView({ root }: { root: string }) {
+export function SearchView({ root, query }: { root: string; query?: string }) {
   const openTile = useStore((s) => s.openTile);
   const toast = useStore((s) => s.toast);
-  const [q, setQ] = useState('');
+  const [localQuery, setQ] = useState('');
+  const q = query ?? localQuery;
   const [rep, setRep] = useState('');
   const [showRep, setShowRep] = useState(false);
   const [opt, setOpt] = useState<SearchOptions>({ regex: false, caseSensitive: false, wholeWord: false, include: [], exclude: [] });
@@ -27,7 +28,7 @@ export function SearchView({ root }: { root: string }) {
 
   const run = async () => {
     const my = ++seq.current;
-    if (!q.trim()) { setRes(null); return; }
+    if (!q.trim()) { setRes(null); setBusy(false); setErr(''); return; }
     setBusy(true); setErr('');
     try {
       const r = await ws.request<SearchResult>({ kind: 'search.run', root, query: q, options: { ...opt, include: inc.split(',').map((s) => s.trim()).filter(Boolean), exclude: exc.split(',').map((s) => s.trim()).filter(Boolean) } });
@@ -35,7 +36,7 @@ export function SearchView({ root }: { root: string }) {
     } catch (e: any) { if (my === seq.current) setErr(e.message); }
     if (my === seq.current) setBusy(false);
   };
-  useEffect(() => { const t = setTimeout(run, 250); return () => clearTimeout(t); }, [q, opt.regex, opt.caseSensitive, opt.wholeWord, inc, exc, root]);
+  useEffect(() => { setRes(null); setErr(''); setBusy(!!q.trim()); const t = setTimeout(run, 250); return () => { clearTimeout(t); ++seq.current; }; }, [q, opt.regex, opt.caseSensitive, opt.wholeWord, inc, exc, root]);
 
   const replaceAll = async (only?: { path: string; lines?: number[] }[]) => {
     if (!res) return;
@@ -70,7 +71,7 @@ export function SearchView({ root }: { root: string }) {
       <div className="search-form">
         <div className="row">
           <button className={clsx('icon-btn', showRep && 'active')} title={tr('替换')} onClick={() => setShowRep(!showRep)} aria-label={tr('替换')}><Icon name={showRep ? 'chevronDown' : 'chevronRight'} size={13} /></button>
-          <input className="field grow" placeholder={tr('搜索（Enter 立即搜索）')} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && !imeComposing(e.nativeEvent) && run()} autoFocus />
+          {query === undefined && <input className="field grow" placeholder={tr('搜索（Enter 立即搜索）')} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && !imeComposing(e.nativeEvent) && run()} autoFocus />}
           <button className={clsx('tog', opt.caseSensitive && 'on')} title={tr('区分大小写')} onClick={() => setOpt({ ...opt, caseSensitive: !opt.caseSensitive })}>Aa</button>
           <button className={clsx('tog', opt.wholeWord && 'on')} title={tr('全词匹配')} onClick={() => setOpt({ ...opt, wholeWord: !opt.wholeWord })}>ab</button>
           <button className={clsx('tog', opt.regex && 'on')} title={tr('正则表达式')} onClick={() => setOpt({ ...opt, regex: !opt.regex })}>.*</button>

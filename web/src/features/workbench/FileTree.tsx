@@ -13,6 +13,7 @@ import { tr, dateLocale } from '@/i18n';
 import { EMPTY } from '@/ui/terms';
 import { EmptyState } from '@/ui/EmptyState';
 import { pickFolder } from '@/ui/pick-folder';
+import { SearchView } from './SearchView';
 
 function join(dir: string, name: string) {
   const sep = dir.includes('\\') ? '\\' : '/';
@@ -23,7 +24,6 @@ const norm = (p: string) => p.replace(/\//g, '\\').toLowerCase();
 
 interface Ctx {
   root: string;
-  filter: string;
   git: Map<string, GitFileStatus>; // normalized abs path -> status
   gitDirs: Set<string>; // normalized dirs that contain changes
   reload: (dir: string) => void;
@@ -51,10 +51,10 @@ function Node({ path, name, depth, ctx, forceOpen }: { path: string; name: strin
   const [open, setOpen] = useState(depth === 0);
   const [kids, setKids] = useState<FsEntry[] | null>(null);
   const [err, setErr] = useState('');
-  const isOpen = open || !!forceOpen || (!!ctx.filter && ctx.gitDirs.size === 0 ? open : open);
+  const isOpen = open || !!forceOpen;
   const load = () => ws.request<FsEntry[]>({ kind: 'fs.list', path }).then(setKids).catch((e) => setErr(e.message));
   useEffect(() => { if (isOpen) void load(); }, [isOpen, path, ctx.tick[norm(path)]]);
-  const visible = useMemo(() => kids?.filter((k) => !ctx.filter || k.dir || k.name.toLowerCase().includes(ctx.filter)), [kids, ctx.filter]);
+  const visible = kids;
   const changed = ctx.gitDirs.has(norm(path));
   const sel = ctx.selected === path;
   return (
@@ -157,13 +157,32 @@ function ContextMenu({ m, ctx, onClose }: { m: NonNullable<Ctx['menu']>; ctx: Ct
 }
 
 /** Workspace explorer: lazy directory nodes, git status badges, inline create / rename, recycle-bin delete, live refresh. */
-export function FileTree({ root, gitStatus, onPickRoot, sessionId }: { root: string; gitStatus?: GitStatus | null; /** stage E4: no folder — the one picked is browsed here (never written into the conversation) */ onPickRoot?: (dir: string) => void; /** 添加到对话 / drag into the chat go to this conversation */ sessionId?: string | null }) {
+export function FileTree({ root, gitStatus, onPickRoot, sessionId, searchRequest }: { root: string; gitStatus?: GitStatus | null; searchRequest?: number; /** stage E4: no folder — the one picked is browsed here (never written into the conversation) */ onPickRoot?: (dir: string) => void; /** 添加到对话 / drag into the chat go to this conversation */ sessionId?: string | null }) {
   const [filter, setFilter] = useState('');
+  const [searchMode, setSearchMode] = useState<'name' | 'content'>('content');
+  const searchInput = useRef<HTMLInputElement>(null);
+  const [matches, setMatches] = useState<string[]>([]);
+  const [searchBusy, setSearchBusy] = useState(false);
+  const [searchError, setSearchError] = useState('');
+  useEffect(() => { if (searchRequest) searchInput.current?.focus(); }, [searchRequest]);
   const [tick, setTick] = useState<Record<string, number>>({});
   const [menu, setMenu] = useState<Ctx['menu']>(null);
   const [editing, setEditing] = useState<Ctx['editing']>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const reload = (dir: string) => setTick((t) => ({ ...t, [norm(dir)]: (t[norm(dir)] ?? 0) + 1 }));
+  useEffect(() => {
+    let live = true;
+    setMatches([]); setSearchError('');
+    if (!root || !filter.trim() || searchMode !== 'name') { setSearchBusy(false); return; }
+    setSearchBusy(true);
+    const timer = setTimeout(() => {
+      void ws.request<{ files: string[] }>({ kind: 'fs.findFiles', root, query: filter.trim(), limit: 100 })
+        .then((r) => { if (live) setMatches(r.files); })
+        .catch((e) => { if (live) setSearchError(e.message); })
+        .finally(() => { if (live) setSearchBusy(false); });
+    }, 250);
+    return () => { live = false; clearTimeout(timer); };
+  }, [root, filter, searchMode, tick]);
 
   // watch the root shallowly + any dir we reloaded; fs.changed for a path → reload its parent
   useEffect(() => {
@@ -201,17 +220,27 @@ export function FileTree({ root, gitStatus, onPickRoot, sessionId }: { root: str
     };
     return <EmptyState e={EMPTY.filesNoFolder} action={onPickRoot ? <button className="btn sm" onClick={() => void pick()}>{tr('打开一个文件夹')}</button> : undefined} />;
   }
-  const ctx: Ctx = { root, filter, git, gitDirs, reload, tick, menu, setMenu, editing, setEditing, selected, setSelected, sessionId };
+  const ctx: Ctx = { root, git, gitDirs, reload, tick, menu, setMenu, editing, setEditing, selected, setSelected, sessionId };
   return (
     <div className="filetree">
       <div className="ft-head">
-        <input className="field" placeholder={tr('筛选文件名…')} value={filter} onChange={(e) => setFilter(e.target.value.toLowerCase())} />
+        <input ref={searchInput} className="field" aria-label={tr('搜索文件')} placeholder={tr('搜索文件…')} value={filter} onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && !imeComposing(e.nativeEvent)) setFilter(''); }} />
+        {filter && <button className="icon-btn" title={tr('清除搜索')} aria-label={tr('清除搜索')} onClick={() => { setFilter(''); searchInput.current?.focus(); }}><Icon name="close" size={13} /></button>}
         <button className="icon-btn" title={tr('新建文件')} onClick={() => setEditing({ path: selected && git ? (selected && !selected.includes('.') ? selected : parentOf(selected)) : root, mode: 'newFile' })} aria-label={tr('新建文件')}><Icon name="plus" size={14} /></button>
         <button className="icon-btn" title={tr('刷新')} aria-label={tr('刷新')} onClick={() => reload(root)}><Icon name="refresh" size={14} /></button>
       </div>
-      <div className="ft-body" onContextMenu={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); setMenu({ path: root, dir: true, x: e.clientX, y: e.clientY }); } }}>
+      <div className="ft-search-mode seg" role="group" aria-label={tr('搜索范围')}>
+        <button className={clsx(searchMode === 'name' && 'active')} aria-pressed={searchMode === 'name'} onClick={() => setSearchMode('name')}>{tr('文件名')}</button>
+        <button className={clsx(searchMode === 'content' && 'active')} aria-pressed={searchMode === 'content'} onClick={() => setSearchMode('content')}>{tr('文件内容')}</button>
+      </div>
+      <div className="ft-body" hidden={!!filter.trim()} onContextMenu={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); setMenu({ path: root, dir: true, x: e.clientX, y: e.clientY }); } }}>
         <Node path={root} name={root} depth={0} ctx={ctx} forceOpen />
       </div>
+      {filter.trim() && searchMode === 'name' && <div className="ft-body">
+        {searchBusy ? <div className="empty">{tr('搜索中…')}</div> : searchError ? <div className="empty" role="alert">{searchError}</div> : matches.length ? matches.map((rel) => <FileRow key={rel} entry={{ name: rel, dir: false }} path={join(root, rel.replace(/\//g, root.includes('\\') ? '\\' : '/'))} depth={0} ctx={ctx} />) : <div className="empty">{tr('没有匹配')}</div>}
+        {!searchBusy && matches.length === 100 && <div className="empty">{tr('仅显示前 100 个文件，请缩小搜索范围')}</div>}
+      </div>}
+      <div className="ft-content-search" hidden={!filter.trim() || searchMode !== 'content'}><SearchView root={root} query={searchMode === 'content' ? filter : ''} /></div>
       {menu && <ContextMenu m={menu} ctx={ctx} onClose={() => setMenu(null)} />}
     </div>
   );

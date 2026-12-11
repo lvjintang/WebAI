@@ -20,7 +20,7 @@ import { tr } from '@/i18n';
 export const OWN_PROVIDER = 'claude';
 export const RECENT_MAX = 5;
 /** Where the other agents are installed / configured (the settings regroup names it so, redesign phase 6). */
-export const AGENTS_SETTING_PATH = tr('设置 → Agents 与子代理');
+export const AGENTS_SETTING_PATH = tr('设置 → Agent');
 
 export interface ModelMenuItem {
   key: string;

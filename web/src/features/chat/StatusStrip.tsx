@@ -10,7 +10,7 @@ import { connectModel, loginInTerminal } from '@/features/providers/ConnectModel
 import type { Provider } from '@shared';
 import { accountFailed } from './account-fail';
 import { useContextUsage } from '@/features/composer/ContextMeter';
-import { tr } from '@/i18n';
+import { tr, dateLocale } from '@/i18n';
 import { SwitchChip } from '@/ui/Switch';
 
 function useTick(active: boolean, ms = 1000) {
@@ -53,8 +53,10 @@ export function StatusStrip({ sessionId }: { sessionId: string }) {
   const running = !!o && (o.state === 'running' || o.state === 'waiting');
   const armed = autoContinueAt.get(sessionId);
   const rl = o?.conv.rateLimit;
+  const quota = rl?.codexQuota;
   const rlActive = rl?.status === 'rejected' && (!rl.resetsAt || rl.resetsAt * (rl.resetsAt < 1e12 ? 1000 : 1) > Date.now());
   useTick(running || !!armed || rlActive);
+  useTick(!!quota, 60_000);
   const cu = useContextUsage(sessionId);
   if (!o) return null;
   const stall = deriveStall({ state: o.state, now: Date.now(), lastEventAt: o.conv.lastEventAt, lastModelCallAt: o.conv.lastModelCallAt, turnStartedAt: o.conv.turnStartedAt, runningTool: o.conv.runningTool, compacting: o.conv.compacting });
@@ -82,11 +84,22 @@ export function StatusStrip({ sessionId }: { sessionId: string }) {
   };
   // on the Claude account, not on the providers the user added: say so, one click over (account-fail.ts)
   const accountFail = !!showErr && !noLogin && accountFailed({ sessionId, errorKind: res?.errorKind, agent: o.info?.agent, hasInfo: !!o.info, live: o.info?.providerId, recorded: meta?.providerId, providers: providers.length });
-  const nothing = !alarm && !showErr && !rlActive && !armed && !cuWarn;
+  const nothing = !alarm && !showErr && !rlActive && !armed && !cuWarn && !quota;
   if (nothing) return null;
   const resetAt = rl?.resetsAt ? rl.resetsAt * (rl.resetsAt < 1e12 ? 1000 : 1) : undefined;
   return (
     <div className="status-strip">
+      {quota && ([['primary', quota.primary], ['secondary', quota.secondary]] as const).map(([key, win]) => {
+        if (!win) return null;
+        const mins = win.windowDurationMins;
+        const label = mins === 10080 ? tr('每周') : mins === 300 ? tr('5 小时') : mins ? tr('{minutes} 分钟', { minutes: mins }) : key === 'primary' ? tr('短期') : tr('长期');
+        const reset = win.resetsAt ? new Date(win.resetsAt * 1000).toLocaleString(dateLocale()) : '';
+        const expired = !!win.resetsAt && win.resetsAt * 1000 <= Date.now();
+        return <span key={key} className={clsx('chip', !expired && win.usedPercent >= 80 && 'warn')} data-id={`codex-quota-${key}`} title={reset ? tr('Codex {label}额度 · {time} 重置', { label, time: reset }) : tr('Codex {label}额度', { label })}>
+          {expired ? tr('Codex {label}额度 · 等待更新', { label }) : tr('Codex {label}剩余 {percent}%', { label, percent: Math.round(100 - win.usedPercent) })}
+          {reset && <span className="muted">{tr(' · {time} 重置', { time: reset })}</span>}
+        </span>;
+      })}
       {alarm && (
         <span className="chip warn">
           {alarm.kind === 'no_reply'

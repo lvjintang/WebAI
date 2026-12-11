@@ -2,6 +2,17 @@
 // One WebSocket. Client -> server requests carry an `id` and get exactly one `reply`.
 // Server -> client events carry no `id`.
 
+export interface CodexQuotaWindow {
+  usedPercent: number;
+  windowDurationMins?: number;
+  resetsAt?: number;
+}
+export interface CodexQuota {
+  primary?: CodexQuotaWindow;
+  secondary?: CodexQuotaWindow;
+  plan?: string;
+}
+
 import type { AgentConfigRequest } from './agent-config/types.js';
 export type * from './agent-config/types.js';
 

@@ -6,7 +6,6 @@ import { EMPTY, TERMS } from '@/ui/terms';
 import { EmptyState } from '@/ui/EmptyState';
 import { Icon } from '@/ui/icons';
 import { FileTree } from './FileTree';
-import { SearchView } from './SearchView';
 import { Artifacts, useArtifacts } from './Artifacts';
 import { useGitStatus } from './git-status';
 import { useRightPanel } from './right-panel';
@@ -26,10 +25,8 @@ import { fileMenuProps } from '@/features/files/FileMenu';
 let appliedIntent = 0;
 
 /**
- * 文件 (redesign phase 2, spec §5.6): the project's file tree and the text search / replace in one tab, switched at
- * the top (文件 · 搜索), with this conversation's generated files (Write / Artifact) as a group above the tree.
- * Both halves stay mounted once shown (`hidden`), so the tree's open folders and the search's query / results
- * survive switching back and forth; the search mounts the first time it is asked for (it focuses its box).
+ * 文件: the project's file tree with integrated name / content search, with this conversation's generated files
+ * (Write / Artifact) as a group above the tree. Search requests focus the tree's shared search input.
  * `inDock`: the right panel's own copy, the one the open requests (··· 文件 / 搜索 / 生成的文件) go to.
  */
 export function FilesView({ visible, inDock }: { visible: boolean; inDock?: boolean }) {
@@ -45,8 +42,7 @@ export function FilesView({ visible, inDock }: { visible: boolean; inDock?: bool
   const [browseRoot, setBrowseRoot] = useState('');
   const roots = useMemo(() => projectRoots(cwd || browseRoot, workspaces), [cwd, browseRoot, workspaces]);
   const peer = sessionPeer(sid, sessions);
-  const [mode, setMode] = useState<'tree' | 'search'>('tree');
-  const [searched, setSearched] = useState(false);
+  const [searchRequest, setSearchRequest] = useState(0);
   const [showArtifacts, setShowArtifacts] = useState(false);
   /** 生成的文件 was asked for (··· / the palette): the group shows even when there are none yet */
   const [askedArtifacts, setAskedArtifacts] = useState(false);
@@ -57,13 +53,12 @@ export function FilesView({ visible, inDock }: { visible: boolean; inDock?: bool
   const version = useStore((s) => (sid ? settledVersion(s.open[sid]) : undefined));
   const touched = useMemo(() => (conv ? touchedFiles([...walkTools(conv.items)].filter((x) => x.depth === 0).map((x) => ({ name: x.tool.name, input: x.tool.input }))) : []), [conv, version]);
   const [showTouched, setShowTouched] = useState(true);
-  const gitStatus = useGitStatus(cwd, visible && mode === 'tree' && !peer);
+  const gitStatus = useGitStatus(cwd, visible && !peer);
 
   useEffect(() => {
     if (!inDock || !intent || intent.n <= appliedIntent) return;
     appliedIntent = intent.n;
-    if (intent.mode === 'search') { setMode('search'); setSearched(true); }
-    else setMode('tree');
+    if (intent.mode === 'search') setSearchRequest(intent.n);
     if (intent.mode === 'artifacts') { setShowArtifacts(true); setAskedArtifacts(true); }
   }, [intent?.n]);
   // another conversation: its own generated files (an empty group is shown only when it was asked for)
@@ -72,24 +67,17 @@ export function FilesView({ visible, inDock }: { visible: boolean; inDock?: bool
 
   if (!active && !projectRoot) return <EmptyState e={EMPTY.filesNoChat} />;
   if (peer) return <div className="empty">{tr('这个对话在机器「{name}」上，它的文件在那台机器上。', { name: peer.name })}</div>;
-  const pick = (m: 'tree' | 'search') => { setMode(m); if (m === 'search') setSearched(true); };
   const searchKey = keyLabel(SHORTCUTS.find((x) => x.id === 'files.search')!);
   // 打开文件: the desktop's own file box; a browser has none — go to the search instead
   const openFile = async () => {
     const p = desktop?.pickFile ? await desktop.pickFile() : null;
     if (p) useStore.getState().openTile({ id: `d${Date.now()}`, kind: 'doc', path: p }, 'tab');
-    else if (!desktop?.pickFile) pick('search');
+    else if (!desktop?.pickFile) openExplorer('search');
   };
   return (
     <div className="files-view">
-      <div className="fv-head">
-        {projectRoot && <span className="grow" title={projectRoot}>{projectRoot.split(/[\\/]/).filter(Boolean).pop() || projectRoot}</span>}
-        <span className="seg" role="tablist" aria-label={tr('文件或搜索')}>
-          <button role="tab" aria-selected={mode === 'tree'} className={clsx(mode === 'tree' && 'active')} onClick={() => pick('tree')}>{tr('文件')}</button>
-          <button role="tab" aria-selected={mode === 'search'} className={clsx(mode === 'search' && 'active')} onClick={() => pick('search')}>{tr('搜索')}</button>
-        </span>
-      </div>
-      <div className="fv-body" hidden={mode !== 'tree'}>
+      {projectRoot && <div className="fv-head"><span className="grow" title={projectRoot}>{projectRoot.split(/[\\/]/).filter(Boolean).pop() || projectRoot}</span></div>}
+      <div className="fv-body">
         {!projectRoot && <div className={clsx('fv-group fv-touched', showTouched && 'open')}>
           <button className="fv-group-head" aria-expanded={showTouched} onClick={() => setShowTouched(!showTouched)}>
             <Icon name={showTouched ? 'chevronDown' : 'chevronRight'} size={12} />
@@ -120,9 +108,8 @@ export function FilesView({ visible, inDock }: { visible: boolean; inDock?: bool
           </div>
         )}
         {!projectRoot && <AllArtifacts />}
-        {roots.length ? <RootGroups roots={roots}>{(r) => <FileTree key={r} root={r} gitStatus={r === cwd ? gitStatus : undefined} sessionId={sid} />}</RootGroups> : <FileTree root="" onPickRoot={setBrowseRoot} />}
+        {roots.length ? <RootGroups roots={roots}>{(r) => <FileTree key={r} root={r} gitStatus={r === cwd ? gitStatus : undefined} sessionId={sid} searchRequest={r === roots[0] ? searchRequest : undefined} />}</RootGroups> : <FileTree root="" onPickRoot={setBrowseRoot} />}
       </div>
-      {searched && <div className="fv-body" hidden={mode !== 'search'}><RootGroups roots={roots}>{(r) => <SearchView root={r} />}</RootGroups></div>}
     </div>
   );
 }

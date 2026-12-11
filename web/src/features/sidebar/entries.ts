@@ -6,9 +6,8 @@ import type { PanelId } from '@/model/layout';
 import { tr } from '@/i18n';
 
 /**
- * Top: the brand row and the five entries (redesign 2026-11 stage 1: no icon rail any more). The brand mark is the
- * application menu, then the sidebar's switch and ← →; under them 新对话 · 搜索 · Artifacts · 自动化 · 自定义 (自定义
- * keeps the id of the 扩展 page it opens). A phone's drawer has the same entries under a search box.
+ * Top: the brand row and the five navigation entries inside its menu. The brand mark opens the same menu on desktop,
+ * browser and phone; 新对话 · 搜索 · Artifacts · 自动化 · 自定义 keep their existing ids after moving into it.
  */
 export const TOP = ['app-menu', 'collapse', 'back', 'forward', 'new', 'search', 'artifacts', 'automation', 'extensions'] as const;
 /**
