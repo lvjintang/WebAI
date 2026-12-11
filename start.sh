@@ -26,4 +26,6 @@ if [ ! -f web/dist/index.html ]; then
   npm run build
 fi
 
+node scripts/stop-server.mjs
+
 exec npm start
